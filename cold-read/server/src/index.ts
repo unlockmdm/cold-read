@@ -167,6 +167,9 @@ async function handleTts(req: IncomingMessage, res: ServerResponse) {
 
 const server = createServer((req, res) => {
   const url = new URL(req.url ?? '/', 'http://localhost');
+  // Ask browsers not to switch to HTTP/3 for this site. On some home networks
+  // HTTP/3 to Render's edge crawls (a 4 MB file took 24 s, against 1 s over HTTP/2).
+  if (SERVE_APP) res.setHeader('Alt-Svc', 'clear');
   if (req.method === 'GET' && url.pathname === '/api/health') return json(res, 200, { ok: true, recognizer: recognizerMode(), tts: ttsAvailable() });
   if (req.method === 'POST' && url.pathname === '/api/reading') {
     if (limited('reading', req, res)) return;
