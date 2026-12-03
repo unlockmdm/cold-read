@@ -60,6 +60,8 @@ export const BALL_CARDS = 'And now, the meaning of your cards.';
 export const BALL_WAIT = 'The mists are still clearing. Just a moment more.';
 export const REVEAL_LINE = 'And this is how your answers shaped who you are.';
 export const TYPE_LINE = 'And this is what I noticed while you answered. Thank you for letting me read for you.';
+/** On both results pages, after her line: the cards can be tapped. */
+export const TAP_HINT = "Tap any card and I'll tell you more about it.";
 /** The last screen. */
 export const GOODBYE_LINE = "That's all for now. Thank you for letting me read your fortune. Nothing about you was saved. Come and see me again sometime.";
 export const NAME_INTRO = "Let's get to know you, shall we? What's your name?";

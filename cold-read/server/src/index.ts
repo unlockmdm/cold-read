@@ -9,12 +9,14 @@
  *   POST /api/card/scan    { session, image } -> the new card on the table, if any
  *   POST /api/reading      the reading handoff (PRD 6.6) -> { fortuneText, advice, usedCategories }, written by Claude
  *   POST /api/tts          { text } -> { audio, words }: her voice for lines that cannot be pre-recorded
+ *   POST /api/explain      one tapped results card -> { text, audio?, words? }: written by Claude, in her voice
  *   WS   /api/ws?session=<id>&role=station|phone
  */
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { networkInterfaces } from 'node:os';
 import { WebSocketServer } from 'ws';
 import { RecognizerError, recognizeCards, recognizerMode } from './recognize';
+import { ExplainError, ExplainInput, writeExplanation } from './explain';
 import { ReadingError, ReadingInput, writeReading } from './reading';
 import { MAX_TTS_CHARS, TtsError, speak, ttsAvailable } from './tts';
 import {
@@ -33,6 +35,7 @@ const limiters = {
   reading: new RateLimiter(LIMITS.reading),
   tts: new RateLimiter(LIMITS.tts),
   scan: new RateLimiter(LIMITS.scan),
+  explain: new RateLimiter(LIMITS.explain),
 };
 /** True if over the limit (and the 429 is already sent). */
 function limited(kind: keyof typeof limiters, req: IncomingMessage, res: ServerResponse): boolean {
@@ -147,6 +150,34 @@ async function handleReading(req: IncomingMessage, res: ServerResponse) {
   }
 }
 
+async function handleExplain(req: IncomingMessage, res: ServerResponse) {
+  let input: ExplainInput;
+  try {
+    input = ExplainInput.parse(JSON.parse(await readBody(req)));
+  } catch {
+    return json(res, 400, { error: 'Bad explain request.' });
+  }
+  const t0 = Date.now();
+  let text: string;
+  try {
+    text = await writeExplanation(input);
+  } catch (error) {
+    const msg = error instanceof ExplainError ? error.message : String(error);
+    console.warn('[explain]', msg);
+    return json(res, 502, { error: msg });
+  }
+  // Her voice. Without it the station shows the words as a caption only, never a robot voice.
+  let spoken: Awaited<ReturnType<typeof speak>> | null = null;
+  try {
+    spoken = await speak(text);
+  } catch (error) {
+    console.warn('[explain] voice failed:', error instanceof TtsError ? error.message : String(error));
+  }
+  // What kind of card only; nothing about the visitor is logged.
+  console.log(`[explain] ${input.kind} in ${((Date.now() - t0) / 1000).toFixed(1)}s${spoken ? '' : ' (no voice)'}`);
+  return json(res, 200, { text, ...(spoken ?? {}) });
+}
+
 async function handleTts(req: IncomingMessage, res: ServerResponse) {
   let text = '';
   try {
@@ -171,6 +202,11 @@ const server = createServer((req, res) => {
   if (req.method === 'POST' && url.pathname === '/api/reading') {
     if (limited('reading', req, res)) return;
     handleReading(req, res).catch((e) => json(res, 500, { error: String(e) }));
+    return;
+  }
+  if (req.method === 'POST' && url.pathname === '/api/explain') {
+    if (limited('explain', req, res)) return;
+    handleExplain(req, res).catch((e) => json(res, 500, { error: String(e) }));
     return;
   }
   if (req.method === 'POST' && url.pathname === '/api/tts') {

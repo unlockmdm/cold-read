@@ -438,22 +438,10 @@ a{color:var(--copper)} a:hover{color:var(--ink)}
 .reveal-title{margin:0;font-size:clamp(34px,4.6vw,62px);line-height:1.05}
 .reveal-sub{margin:12px 0 0;max-width:560px;font-size:clamp(14px,1.15vw,16px);line-height:1.5;color:var(--body2)}
 .reveal .arch-row{margin-top:clamp(18px,3.6vh,40px)}
-.reveal .arch-orb-box{height:108px}
+.reveal .arch-orb-box{height:100px}
 .reveal .arch-name{margin-top:10px}
 .reveal .arch-score{margin-top:6px}
-.why{width:100%;max-width:720px;margin-top:clamp(18px,3.4vh,34px);padding:14px 20px 8px;border-radius:16px;border:1px solid var(--hairline-14);background:rgba(15,13,18,.62);backdrop-filter:blur(10px);text-align:left}
-.why-title{margin:0 0 6px;font-size:13px;letter-spacing:.06em;color:var(--muted)}
-.why-title b{font-weight:500;color:var(--ink)}
-.why-rows{list-style:none;margin:0;padding:0}
-.why-row{display:grid;grid-template-columns:200px minmax(0,1fr) 52px;align-items:center;column-gap:16px;padding:9px 0;border-top:1px solid var(--hairline)}
-.why-q{display:flex;align-items:baseline;gap:10px;font-family:var(--font-display);font-size:17px;color:var(--ink);white-space:nowrap}
-.why-num{font-family:var(--font-ui);font-size:11px;letter-spacing:.06em;color:var(--muted)}
-.why-a{font-size:14px;color:var(--body2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.why-pts{justify-self:end;font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
-.why-row.up .why-pts{color:var(--copper)}
-.why-row.down .why-pts{color:#a99aa6}
-.why-row.zero .why-pts,.why-row.zero .why-a{color:var(--muted)}
-.reveal-btn{margin-top:clamp(18px,3.6vh,36px)}
+
 
 /* ===== "What I noticed" page =====
    The 70/30 split first, then each measurement grouped by sensor: the
@@ -514,9 +502,6 @@ a{color:var(--copper)} a:hover{color:var(--ink)}
   .reveal-title{font-size:44px}
   .reveal .arch-row{margin-top:14px}
   .reveal .arch-orb-box{height:100px}
-  .why{margin-top:12px;padding:10px 18px 4px}
-  .why-row{padding:6px 0}
-  .reveal-btn{margin-top:14px}
   .how > .eyebrow{display:none}
   .how-title{margin-top:0}
   .how-tile{padding:6px 14px}
@@ -525,7 +510,6 @@ a{color:var(--copper)} a:hover{color:var(--ink)}
 }
 @media (max-width:900px){
   .how-grid{grid-template-columns:1fr 1fr}
-  .why-row{grid-template-columns:150px minmax(0,1fr) 46px}
 }
 
 /* ===== "How it works" steps (welcome and consent) ===== */
@@ -609,3 +593,46 @@ a{color:var(--copper)} a:hover{color:var(--ink)}
 .welcome-privacy{opacity:.9;font-size:13px!important}
 .quiz-choice.is-heard{color:var(--copper);border-color:var(--copper);background:rgba(14,10,16,.92)}
 .quiz-listen{position:absolute;top:100%;left:0;right:0;margin:18px 0 0;display:flex;justify-content:center}
+
+/* ===== Results pages: tap a card to hear more ===== */
+.how-track.five{grid-template-columns:repeat(5,1fr)}
+.q-num{margin-right:8px;font-family:var(--font-ui);font-size:11px;letter-spacing:.06em;color:var(--muted)}
+.q-tile .how-value{min-height:2.6em;line-height:1.3}
+.reveal .how-sum li{font-size:13.5px}
+.reveal .how-end{margin-top:clamp(12px,2.2vh,22px)}
+.is-tappable{cursor:pointer;transition:border-color .2s ease,background-color .2s ease,transform .2s ease;-webkit-tap-highlight-color:transparent}
+.is-tappable:hover{border-color:rgba(227,154,111,.45);transform:translateY(-1px)}
+.is-tappable:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+.how-tile.is-thinking,.how-tile.is-speaking{border-color:var(--copper);background:rgba(44,28,28,.8)}
+.tap-state{display:inline-flex;align-items:center;gap:3px;height:14px;margin-left:auto;color:var(--copper)}
+.how-tag + .tap-state{margin-left:8px}
+.tap-state i{display:block;width:3px;height:100%;border-radius:2px;background:currentColor}
+.tap-state.thinking i{width:5px;height:5px;border-radius:50%;animation:tapDot 1s ease-in-out infinite}
+.tap-state.speaking i{animation:tapBar .9s ease-in-out infinite}
+.tap-state i:nth-child(2){animation-delay:.15s}
+.tap-state i:nth-child(3){animation-delay:.3s}
+@keyframes tapDot{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+@keyframes tapBar{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+.tap-hint{display:inline-flex;align-items:center;gap:7px;color:var(--copper);font-size:13px}
+.how-foot .tap-hint{margin-right:14px;font-size:12.5px;vertical-align:middle}
+.arch-tap{background:none;border:0;padding:6px 4px;margin:0;color:inherit;font:inherit;cursor:pointer;border-radius:16px;-webkit-tap-highlight-color:transparent;transition:transform .2s ease}
+.arch-tap:hover{transform:translateY(-2px)}
+.arch-tap:hover .arch-name{color:var(--ink)}
+.arch-tap:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+.arch-tap.is-thinking .arch-orb-box,.arch-tap.is-speaking .arch-orb-box{animation:orbBreath 1.6s ease-in-out infinite}
+.arch-tap.is-thinking .arch-name,.arch-tap.is-speaking .arch-name{color:var(--copper)}
+@keyframes orbBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.results-caption{position:fixed;left:50%;bottom:18px;z-index:30;width:min(900px,calc(100% - 48px));padding:14px 24px;border-radius:16px;border:1px solid var(--hairline-14);background:rgba(15,13,18,.9);backdrop-filter:blur(14px);text-align:center;opacity:0;transform:translate(-50%,8px);transition:opacity .35s ease,transform .35s ease;pointer-events:none}
+.results-caption.on{opacity:1;transform:translate(-50%,0)}
+.results-caption .char-caption{position:static;left:auto;bottom:auto;transform:none;width:auto;max-width:none;padding:0;background:none;font-size:clamp(18px,1.7vw,23px);line-height:1.4}
+.results-caption-note{margin:0;display:inline-flex;align-items:center;gap:10px;font-size:15px;color:var(--body2)}
+.think-dots{display:inline-flex;gap:4px;color:var(--copper)}
+.think-dots i{width:6px;height:6px;border-radius:50%;background:currentColor;animation:tapDot 1s ease-in-out infinite}
+.think-dots i:nth-child(2){animation-delay:.15s}
+.think-dots i:nth-child(3){animation-delay:.3s}
+@media (max-height:800px){
+  .reveal > .eyebrow{display:none}
+  .reveal .arch-orb-box{height:88px}
+  .reveal .arch-name{font-size:18px}
+  .q-tile .how-value{min-height:0}
+}

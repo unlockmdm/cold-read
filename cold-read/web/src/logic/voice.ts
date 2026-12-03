@@ -127,6 +127,11 @@ export class Voice {
     this.live.set(key, fetchLive(text));
   }
 
+  /** Hand over audio the server already made for this line (with its word timings). */
+  prime(text: string, audio: { url: string; words: Clip['words'] }) {
+    this.live.set(clipKey(text), Promise.resolve(audio));
+  }
+
   /**
    * Is this line ready to play in her voice within `waitMs`? True for recorded
    * clips, or once the server has sent the live line. Lets a caller pick a
@@ -177,8 +182,12 @@ export class Voice {
     }
   }
 
-  /** Speak a line. onDone fires once, when she actually finishes. */
-  speak(text: string, onDone?: () => void) {
+  /**
+   * Speak a line. onDone fires once, when she actually finishes.
+   * `captionOnly`: if her voice is not available, show the words without
+   * sound instead of using the browser's robot voice.
+   */
+  speak(text: string, onDone?: () => void, opts: { captionOnly?: boolean } = {}) {
     this.clearTimers();
     this.stopClip();
     const token = ++this.token;
@@ -248,6 +257,11 @@ export class Voice {
     };
 
     const speakWithBrowser = () => {
+      if (opts.captionOnly) {
+        startFallback(330);
+        this.talkTimer = window.setTimeout(finish, words.length * 330 + 1500);
+        return;
+      }
       const synth = window.speechSynthesis;
       if (!synth) {
         startFallback(280);

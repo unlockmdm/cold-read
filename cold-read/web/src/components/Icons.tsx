@@ -66,3 +66,22 @@ export const IconTimer = ({ size = 16 }: P) =>
       <path d="M12 13.5V9.5M9.5 2.5h5" />
     </>
   ));
+
+/** A tap: a fingertip point with a ripple around it. */
+export const IconTap = ({ size = 22 }: P) =>
+  svg(size, (
+    <>
+      <circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="12" r="6.2" opacity=".7" />
+      <circle cx="12" cy="12" r="9.6" opacity=".35" />
+    </>
+  ));
+
+/** One of the five type orbs. */
+export const IconOrb = ({ size = 22 }: P) =>
+  svg(size, (
+    <>
+      <circle cx="12" cy="13" r="7.5" />
+      <path d="M8.6 10.6a4 4 0 0 1 3-2.2" opacity=".7" />
+    </>
+  ));

@@ -13,8 +13,8 @@ import { CardCameraPanel } from './components/CardCameraPanel';
 import { DevPanel } from './components/DevPanel';
 import {
   BALL_BEHAVIOR, BALL_CARDS, BALL_NO_BEHAVIOR, BALL_QUIZ, BALL_WAIT, CONSENT_INTRO, CONSENT_REPEAT, DRAW_NUDGE, DRAW_PROMPTS, FLIP_DONE, FLIP_INTRO,
-  GREET_NO_NAME, CONSENT_NO_LINE, FORTUNE_NEXT, GOODBYE_LINE, HOW_IT_WORKS, INVITE_DECLINE, INVITE_NUDGE, INVITE_UNSURE, INVITE_LINE, DRAW_INSTRUCTION, NAME_INTRO, QUIZ, THANKS_LINE_1, THANKS_LINE_2, REVEAL_LINE, TYPE_LINE, archetypeByKey, revealLine,
-  type ArchetypeKey, type BehaviorScores, type DrawnCard, type ScreenId,
+  GREET_NO_NAME, CONSENT_NO_LINE, FORTUNE_NEXT, GOODBYE_LINE, HOW_IT_WORKS, INVITE_DECLINE, INVITE_NUDGE, INVITE_UNSURE, INVITE_LINE, DRAW_INSTRUCTION, NAME_INTRO, QUIZ, THANKS_LINE_1, THANKS_LINE_2, REVEAL_LINE, TYPE_LINE, TAP_HINT, archetypeByKey, revealLine,
+  type ArchetypeKey, type BehaviorKey, type BehaviorScores, type DrawnCard, type ScreenId,
 } from './content';
 import { fallbackCard, toCard, toDrawnCard, type Card } from './logic/deck';
 import { TableLink } from './logic/tableLink';
@@ -25,6 +25,8 @@ import { buildReadingContext, generateReadingLocal, requestReading, type Reading
 import { computeArchetype, scoreBehavior, usedBehaviorCategories, type BehaviorMetrics, type Responses } from './logic/scoring';
 import { IDLE_STATUS, Sensors, type SensingStatus } from './logic/sensors';
 import { SensingBadge } from './components/SensingBadge';
+import { ResultsCaption } from './components/ResultsCaption';
+import { behaviorRequest, fetchExplanation, questionRequest, typeRequest, type ExplainRequest, type Explained } from './logic/explain';
 import { SpeechListener, YesNoListener, prepareLocalSpeech, speechIsLocal, speechSupported } from './logic/yesNo';
 import { parseChoice } from './logic/spokenChoice';
 import type { TrackView } from './logic/attention';
@@ -90,7 +92,17 @@ interface State {
   heardChoice: number | null;
   /** What she says on the name screen (the question, then her greeting). */
   nameLine: string;
+  /** Results pages: the card she is explaining after a tap, and how far along she is. */
+  explain: Explain;
+  /** Results pages: what she is saying right now, for the caption. */
+  resultsLine: string;
 }
+
+interface Explain {
+  id: string | null;
+  status: 'idle' | 'thinking' | 'speaking' | 'error';
+}
+const NO_EXPLAIN: Explain = { id: null, status: 'idle' };
 
 interface Invite {
   phase: 'idle' | 'speaking' | 'listening' | 'declined';
@@ -106,7 +118,7 @@ const SESSION_RESET: Partial<State> = {
   qIdx: 0, cardStep: 0, cards: [], placing: false, flipIdx: 0, nameValue: '', responses: emptyResponses(),
   archetypeKey: null, archetypeScores: null, behav: null, metrics: null, reading: null,
   talking: false, captionWordIdx: -1, mouth: 'rest', zooming: false, wiping: false, curtainWiping: false,
-  ballZooming: false, thanksStep: 0, ballVisible: false, synthesisButtonVisible: false,
+  ballZooming: false, thanksStep: 0, ballVisible: false, synthesisButtonVisible: false, explain: NO_EXPLAIN, resultsLine: '',
 };
 
 /** Sample data used only by DEV jumps, so skipping ahead shows a realistic spread. */
@@ -124,6 +136,7 @@ export default class App extends Component<object, State> {
     archetypeKey: null, archetypeScores: null, behav: null, metrics: null, reading: null, musicOn: true,
     camServer: false, camera: { phone: false, scanning: false, error: null }, pairOpen: false,
     sensing: IDLE_STATUS, armed: false, invite: NO_INVITE, listening: false, consentLine: CONSENT_INTRO, nameLine: NAME_INTRO, heardChoice: null,
+    explain: NO_EXPLAIN, resultsLine: '',
   };
 
   private audio = new AudioEngine();
@@ -806,11 +819,19 @@ export default class App extends Component<object, State> {
     this.voice.cancel();
     this.set({ curtainWiping: true });
     this.later(() => {
-      this.set({ screen: 'reveal' });
+      this.explainRun++;
+      this.explainCache.clear();
+      this.set({ screen: 'reveal', explain: NO_EXPLAIN, resultsLine: '' });
+      const touch = this.resultsTouch;
+      const untouched = () => this.state.screen === 'reveal' && this.resultsTouch === touch;
       this.later(() => {
-        if (this.state.screen !== 'reveal') return;
-        // Time to take in the scores, then on to what she noticed.
-        this.voice.speak(REVEAL_LINE, () => this.later(() => this.state.screen === 'reveal' && this.goType(), 7000));
+        if (!untouched()) return;
+        // Time to take in the scores, then on to what she noticed. With a server
+        // she first says the cards can be tapped; a tap stops her moving on.
+        this.sayResults(REVEAL_LINE, () => {
+          if (!HAS_SERVER) return this.later(() => untouched() && this.goType(), 7000);
+          this.later(() => untouched() && this.sayResults(TAP_HINT, () => this.later(() => untouched() && this.goType(), 14_000)), 400);
+        });
       }, 500);
     }, 900);
     this.later(() => this.set({ curtainWiping: false }), 1800);
@@ -821,11 +842,86 @@ export default class App extends Component<object, State> {
   private goType = () => {
     this.voice.cancel();
     const visit = ++this.typeVisit;
-    this.set({ screen: 'type' });
-    this.later(() => this.state.screen === 'type' && this.voice.speak(TYPE_LINE), 400);
-    // Left alone (they walked off), it moves on to the goodbye by itself.
-    this.later(() => this.state.screen === 'type' && this.typeVisit === visit && this.goGoodbye(), 120_000);
+    this.explainRun++;
+    this.set({ screen: 'type', explain: NO_EXPLAIN, resultsLine: '' });
+    const touch = this.resultsTouch;
+    const untouched = () => this.state.screen === 'type' && this.resultsTouch === touch;
+    this.later(
+      () => untouched() && this.sayResults(TYPE_LINE, () => HAS_SERVER && this.later(() => untouched() && this.sayResults(TAP_HINT), 300)),
+      400,
+    );
+    // Left alone (they walked off), it moves on to the goodbye by itself. A tap restarts this clock.
+    this.later(() => this.state.screen === 'type' && this.typeVisit === visit && this.resultsTouch === touch && this.goGoodbye(), 120_000);
   };
+
+  /* ------------------------------------------------------------------ */
+  /* results pages: tap a card to hear more                              */
+  /* ------------------------------------------------------------------ */
+
+  private explainRun = 0;
+  /** Explanations already heard this session, so a second tap replays without asking again. */
+  private explainCache = new Map<string, Explained>();
+  private resultsTouch = 0;
+
+  /** Say a line on a results page, with its caption. */
+  private sayResults(line: string, onDone?: () => void, captionOnly = false) {
+    this.set({ resultsLine: line });
+    this.voice.speak(line, onDone, { captionOnly });
+  }
+
+  /** A tap on a results page: no moving on while they explore, only after a long quiet spell. */
+  private touchResults() {
+    const n = ++this.resultsTouch;
+    const screen = this.state.screen;
+    this.later(() => {
+      if (this.resultsTouch !== n || this.state.screen !== screen) return;
+      if (screen === 'reveal') this.goType();
+      else if (screen === 'type') this.goGoodbye();
+    }, screen === 'reveal' ? 90_000 : 120_000);
+  }
+
+  /** Claude explains the tapped card, in her voice. Tapping the card she is on stops her. */
+  private explainCard(id: string, req: ExplainRequest) {
+    if (!HAS_SERVER) return;
+    const screen = this.state.screen;
+    this.touchResults();
+    const cur = this.state.explain;
+    const run = ++this.explainRun;
+    this.voice.cancel();
+    if (cur.id === id && (cur.status === 'thinking' || cur.status === 'speaking')) {
+      this.set({ explain: NO_EXPLAIN, talking: false });
+      return;
+    }
+    this.set({ explain: { id, status: 'thinking' }, talking: false });
+    const cached = this.explainCache.get(id);
+    void (cached ? Promise.resolve(cached) : fetchExplanation(req)).then((r) => {
+      if (run !== this.explainRun || this.state.screen !== screen) return;
+      if (!r) {
+        this.set({ explain: { id, status: 'error' } });
+        this.later(() => run === this.explainRun && this.set({ explain: NO_EXPLAIN }), 4000);
+        return;
+      }
+      this.explainCache.set(id, r);
+      if (r.audio) this.voice.prime(r.text, r.audio);
+      this.set({ explain: { id, status: 'speaking' } });
+      // Her voice only: if the server could not voice it, the words show without sound.
+      this.sayResults(r.text, () => run === this.explainRun && this.set({ explain: NO_EXPLAIN }), true);
+    });
+  }
+
+  private explainBehavior = (key: BehaviorKey) =>
+    this.explainCard(`b:${key}`, behaviorRequest(key, this.state.behav, this.usedCategories(), archetypeByKey(this.state.archetypeKey).name));
+
+  private explainQuestion = (q: number) => {
+    const req = questionRequest(q, this.state.responses, this.state.archetypeKey);
+    if (req) this.explainCard(`q:${q}`, req);
+  };
+
+  private explainType = (key: ArchetypeKey) => this.explainCard(`t:${key}`, typeRequest(key, this.state.archetypeScores, this.state.archetypeKey));
+
+  private usedCategories(): BehaviorKey[] {
+    return this.state.reading?.usedCategories ?? usedBehaviorCategories(this.state.behav);
+  }
 
   /** "That's all for now": she thanks them, then the station resets on its own. */
   private goGoodbye = () => {
@@ -951,6 +1047,7 @@ export default class App extends Component<object, State> {
     if (s.screen === 'name') return s.nameLine;
     if (s.screen === 'thanks') return s.thanksStep === 0 ? THANKS_LINE_1 : THANKS_LINE_2;
     if (s.screen === 'goodbye') return GOODBYE_LINE;
+    if (s.screen === 'reveal' || s.screen === 'type') return s.resultsLine;
     return QUIZ[Math.min(s.qIdx, 7)].prompt;
   }
 
@@ -1002,13 +1099,27 @@ export default class App extends Component<object, State> {
         return <Fortune reading={reading} scene={this.sceneFor(reading)} onNext={this.goReveal} />;
       }
       case 'reveal':
-        return <Reveal scores={s.archetypeScores} winner={s.archetypeKey} responses={s.responses} onNext={this.goType} />;
+        return (
+          <Reveal
+            scores={s.archetypeScores}
+            winner={s.archetypeKey}
+            responses={s.responses}
+            onNext={this.goType}
+            canTap={HAS_SERVER}
+            explaining={s.explain}
+            onTapQuestion={this.explainQuestion}
+            onTapType={this.explainType}
+          />
+        );
       case 'type':
         return (
           <TypeScreen
             behav={s.behav}
             metrics={s.metrics}
-            used={s.reading?.usedCategories ?? usedBehaviorCategories(s.behav)}
+            used={this.usedCategories()}
+            canTap={HAS_SERVER}
+            explaining={s.explain}
+            onTap={this.explainBehavior}
             archetypeName={archetypeByKey(s.archetypeKey).name}
             writtenBy={s.reading?.source ?? null}
             cards={this.drawnCards()}
@@ -1042,6 +1153,7 @@ export default class App extends Component<object, State> {
         {s.curtainWiping && <CurtainWipe />}
         {s.wiping && <CloudWipe />}
         {s.ballZooming && <BallZoom />}
+        {(sc === 'reveal' || sc === 'type') && <ResultsCaption text={s.resultsLine} shown={s.captionWordIdx + 1} talking={s.talking} status={s.explain.status} />}
         {(sc === 'name' || sc === 'questions' || sc === 'draw' || sc === 'flip') && (s.wantsSensors || s.sensing.access === 'denied' || s.sensing.access === 'unavailable') && (
           <SensingBadge status={s.sensing} stream={this.sensors.stream} />
         )}

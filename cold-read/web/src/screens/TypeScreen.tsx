@@ -1,5 +1,7 @@
 import { BEHAVIOR_META, BEHAVIOR_ORDER, OBS_META, type BehaviorKey, type BehaviorScores, type DrawnCard } from '../content';
-import { IconBall, IconCamera, IconCards, IconEye, IconMic, IconQuestion, IconTimer } from '../components/Icons';
+import type { KeyboardEvent } from 'react';
+import { IconBall, IconCamera, IconCards, IconEye, IconMic, IconQuestion, IconTap, IconTimer } from '../components/Icons';
+import { TapState, tapClass, type ExplainState } from '../components/TapState';
 import { MEASURES, SOURCES, scalePosition, type Source } from '../logic/measures';
 import type { BehaviorMetrics } from '../logic/scoring';
 
@@ -12,6 +14,7 @@ const SOURCE_ICON: Record<Source, JSX.Element> = { camera: <IconCamera />, micro
  * where it sits on a Low / Moderate / High scale, and the wording it produced
  * (cause and effect, README section 15). A last panel shows how all the
  * sources came together. Fits one screen without scrolling.
+ * With a server, every card can be tapped to hear more.
  */
 export function TypeScreen({
   behav,
@@ -21,6 +24,9 @@ export function TypeScreen({
   writtenBy,
   cards,
   onNext,
+  canTap,
+  explaining,
+  onTap,
 }: {
   behav: BehaviorScores | null;
   /** The raw numbers behind each score; null for a category means nothing was measured. */
@@ -32,6 +38,9 @@ export function TypeScreen({
   writtenBy: 'api' | 'rules' | null;
   cards: DrawnCard[];
   onNext: () => void;
+  canTap: boolean;
+  explaining: ExplainState;
+  onTap: (key: BehaviorKey) => void;
 }) {
   const any = BEHAVIOR_ORDER.some((k) => behav?.[k] != null);
   const usedWords = used.filter((k) => behav?.[k] != null).map((k) => OBS_META[k].effect[behav![k]! - 1].toLowerCase());
@@ -43,11 +52,26 @@ export function TypeScreen({
     const label = LABELS[key] ?? BEHAVIOR_META[key].label;
     const isUsed = lvl != null && used.includes(key);
     const seen = OBS_META[key].seen;
+    const id = `b:${key}`;
+    const tapProps = canTap
+      ? {
+          role: 'button' as const,
+          tabIndex: 0,
+          onClick: () => onTap(key),
+          onKeyDown: (e: KeyboardEvent) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onTap(key);
+            }
+          },
+        }
+      : {};
     return (
-      <div key={key} className={'how-tile' + (lvl == null ? ' off' : '') + (isUsed ? ' used' : '')}>
+      <div key={key} className={'how-tile' + (lvl == null ? ' off' : '') + (isUsed ? ' used' : '') + (canTap ? tapClass(explaining, id) : '')} {...tapProps}>
         <div className="how-tile-top">
           <span className="how-name">{label}</span>
           {isUsed && <span className="how-tag">Used most</span>}
+          <TapState explaining={explaining} id={id} />
         </div>
         <p className="how-value">{lvl == null ? 'Not picked up' : v != null ? m.describe(v) : `Measured as ${seen[lvl - 1].toLowerCase()}`}</p>
         <div className="how-scale" aria-label={lvl == null ? `${label}: not picked up` : `${label}: ${['low', 'moderate', 'high'][lvl - 1]}`}>
@@ -150,6 +174,12 @@ export function TypeScreen({
       </div>
 
       <p className="how-foot fade-block" style={{ animationDelay: '360ms' }}>
+        {canTap && (
+          <span className="tap-hint">
+            <IconTap size={16} />
+            Tap any card to hear more.
+          </span>
+        )}
         Clues, not conclusions. A camera can see a smile, but not how you feel.
       </p>
       <div className="how-end fade-block" style={{ animationDelay: '440ms' }}>

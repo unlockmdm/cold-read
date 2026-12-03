@@ -1,0 +1,56 @@
+{
+ "id": "tap_hint",
+ "text": "Tap any card and I'll tell you more about it.",
+ "words": [
+  {
+   "word": "Tap",
+   "start": 0.0,
+   "end": 0.302
+  },
+  {
+   "word": "any",
+   "start": 0.395,
+   "end": 0.627
+  },
+  {
+   "word": "card",
+   "start": 0.697,
+   "end": 1.173
+  },
+  {
+   "word": "and",
+   "start": 1.231,
+   "end": 1.347
+  },
+  {
+   "word": "I'll",
+   "start": 1.393,
+   "end": 1.533
+  },
+  {
+   "word": "tell",
+   "start": 1.567,
+   "end": 1.765
+  },
+  {
+   "word": "you",
+   "start": 1.823,
+   "end": 1.916
+  },
+  {
+   "word": "more",
+   "start": 1.997,
+   "end": 2.194
+  },
+  {
+   "word": "about",
+   "start": 2.229,
+   "end": 2.554
+  },
+  {
+   "word": "it.",
+   "start": 2.624,
+   "end": 3.111
+  }
+ ]
+}

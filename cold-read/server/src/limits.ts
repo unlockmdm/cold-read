@@ -16,10 +16,12 @@ export interface Limit {
 
 const num = (v: string | undefined, d: number) => (v && Number.isFinite(Number(v)) ? Number(v) : d);
 
-export const LIMITS: Record<'reading' | 'tts' | 'scan', Limit> = {
+export const LIMITS: Record<'reading' | 'tts' | 'scan' | 'explain', Limit> = {
   reading: { perIpPerHour: num(process.env.LIMIT_READING_HOUR, 10), perDay: num(process.env.LIMIT_READING_DAY, 300) },
   tts: { perIpPerHour: num(process.env.LIMIT_TTS_HOUR, 120), perDay: num(process.env.LIMIT_TTS_DAY, 3000) },
   scan: { perIpPerHour: num(process.env.LIMIT_SCAN_HOUR, 1500), perDay: num(process.env.LIMIT_SCAN_DAY, 8000) },
+  // Each tap on a results card is one Claude call plus one voice line.
+  explain: { perIpPerHour: num(process.env.LIMIT_EXPLAIN_HOUR, 60), perDay: num(process.env.LIMIT_EXPLAIN_DAY, 1500) },
 };
 
 const HOUR = 3600_000;
