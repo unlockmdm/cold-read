@@ -62,13 +62,29 @@ const ctor = (): RecognitionCtor | null => {
 };
 
 let local: boolean | null = null;
+let preparing: Promise<boolean> | null = null;
+const warned = new Set<string>();
+/** Logs each kind of recognition problem once, so it shows up in the console without flooding it. */
+function warnOnce(code: string, detail: string) {
+  if (warned.has(code)) return;
+  warned.add(code);
+  console.warn(`[speech] ${code}: ${detail}`);
+}
 
 /**
  * Makes on-device recognition ready if the browser offers it. Call from a
  * click (staff waking the station): the one-time download needs one.
  * Returns true when recognition will run on the device.
  */
-export async function prepareLocalSpeech(): Promise<boolean> {
+export function prepareLocalSpeech(): Promise<boolean> {
+  // One attempt at a time; a failed or unfinished one can be retried later.
+  preparing ??= installLocal().finally(() => {
+    preparing = null;
+  });
+  return preparing;
+}
+
+async function installLocal(): Promise<boolean> {
   const SR = ctor();
   if (!SR?.available) return (local = false);
   const opts = { langs: ['en-US'], processLocally: true };
@@ -79,8 +95,10 @@ export async function prepareLocalSpeech(): Promise<boolean> {
       state = await SR.available(opts);
     }
     local = state === 'available';
-  } catch {
+    console.info(`[speech] on-device recognition: ${state}`);
+  } catch (e) {
     local = false;
+    console.info('[speech] on-device recognition unavailable, using the browser service', e);
   }
   return local;
 }
@@ -117,8 +135,12 @@ export class SpeechListener {
       this.stop();
       onHeard(a, lastWords);
     };
+    let startedAt = 0;
+    let lastError = '';
     const start = () => {
       if (this.done) return;
+      startedAt = performance.now();
+      lastError = '';
       try {
         const rec = new SR();
         this.rec = rec;
@@ -142,10 +164,31 @@ export class SpeechListener {
         // Recognition stops itself after silence; keep listening until timeout.
         rec.onend = () => {
           this.rec = null;
-          if (!this.done) start();
+          if (this.done) return;
+          // A session that died straight away (an error, not silence) waits a moment
+          // before trying again, instead of spinning in a tight loop.
+          const quick = performance.now() - startedAt < 1500;
+          const wait = lastError && lastError !== 'no-speech' && lastError !== 'aborted' ? 1000 : quick ? 400 : 0;
+          if (wait) window.setTimeout(start, wait);
+          else start();
         };
         rec.onerror = (e) => {
-          if (e.error === 'not-allowed' || e.error === 'service-not-allowed') finish(null);
+          lastError = e.error;
+          const engine = rec.processLocally ? 'on-device' : 'browser service';
+          if (e.error === 'no-speech' || e.error === 'aborted') return;
+          if (e.error === 'not-allowed') {
+            warnOnce('not-allowed', 'microphone permission is blocked for this site');
+            return finish(null);
+          }
+          warnOnce(`${e.error}-${engine}`, `recognition failed using the ${engine}`);
+          if (rec.processLocally) {
+            // The on-device model is not usable here; fall back to the browser service.
+            local = false;
+          } else {
+            // The browser service failed (offline, or a browser without it): try the
+            // on-device model, which may have finished downloading since.
+            void prepareLocalSpeech();
+          }
         };
         rec.start();
       } catch {

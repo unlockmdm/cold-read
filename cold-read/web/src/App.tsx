@@ -25,7 +25,7 @@ import { buildReadingContext, generateReadingLocal, requestReading, type Reading
 import { computeArchetype, usedBehaviorCategories, type Responses } from './logic/scoring';
 import { IDLE_STATUS, Sensors, type SensingStatus } from './logic/sensors';
 import { SensingBadge } from './components/SensingBadge';
-import { SpeechListener, YesNoListener, prepareLocalSpeech, speechSupported } from './logic/yesNo';
+import { SpeechListener, YesNoListener, prepareLocalSpeech, speechIsLocal, speechSupported } from './logic/yesNo';
 import { parseChoice } from './logic/spokenChoice';
 import type { TrackView } from './logic/attention';
 import { Voice, type Mouth } from './logic/voice';
@@ -386,7 +386,13 @@ export default class App extends Component<object, State> {
   /* the reading                                                         */
   /* ------------------------------------------------------------------ */
 
+  /** Clicks allow the on-device speech download, so retry it on any click until it is ready. */
+  private retryLocalSpeech() {
+    if (!speechIsLocal()) void prepareLocalSpeech();
+  }
+
   private beginReading = () => {
+    this.retryLocalSpeech();
     this.yesNo.stop();
     this.setState({ invite: NO_INVITE, listening: false });
     this.set({ zooming: true });
@@ -420,6 +426,7 @@ export default class App extends Component<object, State> {
 
   /** Consent given. The camera and mic are normally already on (staff woke the station); ask if not. */
   private consentYes = () => {
+    this.retryLocalSpeech();
     this.yesNo.stop();
     this.sensors.stopSampling();
     void this.sensors.requestAccess().then((access) => {
@@ -429,6 +436,7 @@ export default class App extends Component<object, State> {
   };
 
   private consentNo = () => {
+    this.retryLocalSpeech();
     this.yesNo.stop();
     this.sensors.stopSampling();
     this.set({ consentLine: CONSENT_NO_LINE, listening: false });
@@ -505,6 +513,7 @@ export default class App extends Component<object, State> {
   }
 
   private pick = (value: number, timed = false) => {
+    this.retryLocalSpeech();
     const s = this.state;
     if (s.qIdx > 7) return;
     this.answers.stop();
