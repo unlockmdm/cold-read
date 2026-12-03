@@ -13,7 +13,7 @@ import { CardCameraPanel } from './components/CardCameraPanel';
 import { DevPanel } from './components/DevPanel';
 import {
   BALL_BEHAVIOR, BALL_CARDS, BALL_NO_BEHAVIOR, BALL_QUIZ, BALL_WAIT, CONSENT_INTRO, CONSENT_REPEAT, DRAW_NUDGE, DRAW_PROMPTS, FLIP_DONE, FLIP_INTRO,
-  GREET_NO_NAME, CONSENT_NO_LINE, FORTUNE_NEXT, INVITE_DECLINE, INVITE_NUDGE, INVITE_UNSURE, INVITE_LINES, DRAW_INSTRUCTION, NAME_INTRO, QUIZ, THANKS_LINE_1, THANKS_LINE_2, REVEAL_LINE, TYPE_LINE, archetypeByKey, revealLine,
+  GREET_NO_NAME, CONSENT_NO_LINE, FORTUNE_NEXT, GOODBYE_LINE, HOW_IT_WORKS, INVITE_DECLINE, INVITE_NUDGE, INVITE_UNSURE, INVITE_LINES, DRAW_INSTRUCTION, NAME_INTRO, QUIZ, THANKS_LINE_1, THANKS_LINE_2, REVEAL_LINE, TYPE_LINE, archetypeByKey, revealLine,
   type ArchetypeKey, type BehaviorScores, type DrawnCard, type ScreenId,
 } from './content';
 import { fallbackCard, toCard, toDrawnCard, type Card } from './logic/deck';
@@ -22,7 +22,7 @@ import { HAS_SERVER } from './logic/mode';
 import { fortuneScene, type FortuneScene } from './logic/fortuneScene';
 import { NameListener } from './logic/nameListener';
 import { buildReadingContext, generateReadingLocal, requestReading, type Reading, type ReadingContext } from './logic/reading';
-import { computeArchetype, usedBehaviorCategories, type Responses } from './logic/scoring';
+import { computeArchetype, scoreBehavior, usedBehaviorCategories, type BehaviorMetrics, type Responses } from './logic/scoring';
 import { IDLE_STATUS, Sensors, type SensingStatus } from './logic/sensors';
 import { SensingBadge } from './components/SensingBadge';
 import { SpeechListener, YesNoListener, prepareLocalSpeech, speechIsLocal, speechSupported } from './logic/yesNo';
@@ -68,6 +68,8 @@ interface State {
   archetypeKey: ArchetypeKey | null;
   archetypeScores: Record<ArchetypeKey, number> | null;
   behav: BehaviorScores | null;
+  /** The measured numbers behind behav, shown on the "What I noticed" screen. */
+  metrics: BehaviorMetrics | null;
   reading: Reading | null;
   musicOn: boolean;
   // card camera link
@@ -100,21 +102,24 @@ const emptyResponses = (): Responses => Array(8).fill(null);
 
 const SESSION_RESET: Partial<State> = {
   qIdx: 0, cardStep: 0, cards: [], placing: false, flipIdx: 0, nameValue: '', responses: emptyResponses(),
-  archetypeKey: null, archetypeScores: null, behav: null, reading: null,
+  archetypeKey: null, archetypeScores: null, behav: null, metrics: null, reading: null,
   talking: false, captionWordIdx: -1, mouth: 'rest', zooming: false, wiping: false, curtainWiping: false,
   ballZooming: false, thanksStep: 0, ballVisible: false, synthesisButtonVisible: false,
 };
 
 /** Sample data used only by DEV jumps, so skipping ahead shows a realistic spread. */
 const DEV_SAMPLE = [4, 3, 4, 3, 5, 4, 3, 2];
-const DEV_BEHAV: BehaviorScores = { bodyMovement: 3, handMovements: 2, facialExpressiveness: 3, speakingSpeed: 3, speakingVolume: 2, tone: null, responseSpeed: 1 };
+const DEV_METRICS: BehaviorMetrics = {
+  bodyMovingShare: 0.41, handGestureShare: 0.11, faceEventsPerMin: 5.2, syllablesPerSec: 4.4, speechDb: -31, pitchSpreadSt: null, responseSec: 8.3,
+};
+const DEV_BEHAV: BehaviorScores = scoreBehavior(DEV_METRICS);
 
 export default class App extends Component<object, State> {
   state: State = {
     screen: 'welcome', qIdx: 0, responses: emptyResponses(), nameValue: '', wantsSensors: true, cardStep: 0, cards: [], placing: false, flipIdx: 0,
     talking: false, captionWordIdx: -1, mouth: 'rest', zooming: false, wiping: false, curtainWiping: false, ballZooming: false,
     thanksStep: 0, ballVisible: false, synthesisButtonVisible: false,
-    archetypeKey: null, archetypeScores: null, behav: null, reading: null, musicOn: true,
+    archetypeKey: null, archetypeScores: null, behav: null, metrics: null, reading: null, musicOn: true,
     camServer: false, camera: { phone: false, scanning: false, error: null }, pairOpen: false,
     sensing: IDLE_STATUS, armed: false, invite: NO_INVITE, listening: false, consentLine: CONSENT_INTRO, nameLine: NAME_INTRO, heardChoice: null,
   };
@@ -338,8 +343,9 @@ export default class App extends Component<object, State> {
         return;
       }
       if (ready && !s.zooming) this.invite();
-    } else if ((s.screen === 'approach' || s.screen === 'consent') && now - this.lastNearAt > 20000) {
-      // Nobody has been near for 20 s before they agreed to anything: start over.
+    } else if ((s.screen === 'approach' || s.screen === 'consent') && now - this.lastNearAt > 35000) {
+      // Nobody has been near for 35 s before they agreed to anything: start over.
+      // (Long enough to cover her "how it works" line plus the consent question.)
       this.goWelcome();
     }
   };
@@ -402,10 +408,20 @@ export default class App extends Component<object, State> {
     }, 1100);
   };
 
-  private enterConsent() {
+  /** First time in: a one-line "how it works", then the consent question. Coming back: just the question. */
+  private enterConsent(explain = true) {
     this.consentRetries = 0;
-    this.set({ screen: 'consent', consentLine: CONSENT_INTRO });
-    this.voice.speak(CONSENT_INTRO, () => this.listenConsent());
+    const ask = () => {
+      if (this.state.screen !== 'consent') return;
+      this.set({ consentLine: CONSENT_INTRO });
+      this.voice.speak(CONSENT_INTRO, () => this.listenConsent());
+    };
+    if (!explain) {
+      this.set({ screen: 'consent' });
+      return ask();
+    }
+    this.set({ screen: 'consent', consentLine: HOW_IT_WORKS });
+    this.voice.speak(HOW_IT_WORKS, () => this.later(ask, 500));
   }
 
   /** Spoken consent. The buttons stay on screen as a fallback. */
@@ -654,7 +670,8 @@ export default class App extends Component<object, State> {
     // The seam: finalize behaviour, score, build the handoff, request the reading.
     // Sampling stops; the camera stays on so the next visitor can be noticed.
     this.sensors.stopSampling();
-    const behav = s.wantsSensors ? this.sensors.finalize() : { ...this.sensors.finalize() };
+    const metrics = this.sensors.metrics();
+    const behav = this.sensors.finalize();
     const archInfo = computeArchetype(s.responses);
     // Why this type won: Q5-Q8 answers and each type's score (nothing leaves the page).
     console.info('[archetype] answers', s.responses.join(','), '-> scores', archInfo.scores, '-> winner', archInfo.winnerKey);
@@ -687,7 +704,7 @@ export default class App extends Component<object, State> {
                   this.set({ ballZooming: true });
                   this.later(() => {
                     this.set({
-                      screen: 'readingIntro', archetypeScores: archInfo.scores, archetypeKey: archInfo.winnerKey, behav,
+                      screen: 'readingIntro', archetypeScores: archInfo.scores, archetypeKey: archInfo.winnerKey, behav, metrics,
                       reading: this.pendingReading, synthesisButtonVisible: false,
                     });
                   }, 1500);
@@ -787,10 +804,26 @@ export default class App extends Component<object, State> {
     this.later(() => this.set({ curtainWiping: false }), 1800);
   };
 
+  private typeVisit = 0;
+
   private goType = () => {
     this.voice.cancel();
+    const visit = ++this.typeVisit;
     this.set({ screen: 'type' });
     this.later(() => this.state.screen === 'type' && this.voice.speak(TYPE_LINE), 400);
+    // Left alone (they walked off), it moves on to the goodbye by itself.
+    this.later(() => this.state.screen === 'type' && this.typeVisit === visit && this.goGoodbye(), 120_000);
+  };
+
+  /** "That's all for now": she thanks them, then the station resets on its own. */
+  private goGoodbye = () => {
+    this.voice.cancel();
+    this.clearTimers();
+    this.set({ screen: 'goodbye' });
+    this.later(() => {
+      if (this.state.screen !== 'goodbye') return;
+      this.voice.speak(GOODBYE_LINE, () => this.later(() => this.state.screen === 'goodbye' && this.goWelcome(), 25_000));
+    }, 700);
   };
 
   /** Finish & erase: stop everything and clear the session. */
@@ -825,7 +858,7 @@ export default class App extends Component<object, State> {
         return this.startWatching();
       case 'name':
         this.nameListener.stop();
-        return this.enterConsent();
+        return this.enterConsent(false);
       case 'questions':
         this.sensors.stopSampling();
         return this.enterName();
@@ -844,6 +877,8 @@ export default class App extends Component<object, State> {
         return this.showFortune();
       case 'type':
         return this.set({ screen: 'reveal' });
+      case 'goodbye':
+        return this.goType();
     }
   };
 
@@ -863,11 +898,12 @@ export default class App extends Component<object, State> {
     const s = this.state;
     const responses = s.responses.map((r, i) => r ?? DEV_SAMPLE[i]);
     const patch: Partial<State> = { screen, talking: false, responses, ballZooming: false, wiping: false, curtainWiping: false, zooming: false, placing: false };
-    const afterDraw = ['flip', 'thanks', 'readingIntro', 'fortune', 'reveal', 'type'].includes(screen);
+    const afterDraw = ['flip', 'thanks', 'readingIntro', 'fortune', 'reveal', 'type', 'goodbye'].includes(screen);
     if (afterDraw) patch.cards = this.drawnCards();
-    if (['readingIntro', 'fortune', 'reveal', 'type'].includes(screen) && !s.archetypeKey) {
+    if (['readingIntro', 'fortune', 'reveal', 'type', 'goodbye'].includes(screen) && !s.archetypeKey) {
       const info = computeArchetype(responses);
       const behav = s.behav ?? DEV_BEHAV;
+      patch.metrics = s.metrics ?? (s.behav ? null : DEV_METRICS);
       this.readingCtx = buildReadingContext(archetypeByKey(info.winnerKey), responses, behav, this.drawnCards());
       this.pendingReading = generateReadingLocal(this.readingCtx);
       Object.assign(patch, { archetypeScores: info.scores, archetypeKey: info.winnerKey, behav, reading: this.pendingReading });
@@ -889,7 +925,7 @@ export default class App extends Component<object, State> {
   private progress(): number {
     const { screen, qIdx, cardStep, flipIdx } = this.state;
     const fixed: Partial<Record<ScreenId, number>> = {
-      welcome: 4, approach: 9, consent: 14, name: 22, thanks: 85, readingIntro: 87, fortune: 90, reveal: 97, type: 99,
+      welcome: 4, approach: 9, consent: 14, name: 22, thanks: 85, readingIntro: 87, fortune: 90, reveal: 96, type: 98, goodbye: 100,
     };
     if (screen === 'questions') return 28 + (qIdx / 8) * 30;
     if (screen === 'draw') return 60 + (cardStep / 3) * 12;
@@ -902,6 +938,7 @@ export default class App extends Component<object, State> {
     if (s.screen === 'consent') return s.consentLine;
     if (s.screen === 'name') return s.nameLine;
     if (s.screen === 'thanks') return s.thanksStep === 0 ? THANKS_LINE_1 : THANKS_LINE_2;
+    if (s.screen === 'goodbye') return GOODBYE_LINE;
     return QUIZ[Math.min(s.qIdx, 7)].prompt;
   }
 
@@ -917,7 +954,7 @@ export default class App extends Component<object, State> {
         return (
           <OracleScenes
             speech={speech}
-            scene={{ kind: 'consent', onYes: this.consentYes, onNo: this.consentNo, listening: s.listening }}
+            scene={{ kind: 'consent', onYes: this.consentYes, onNo: this.consentNo, listening: s.listening, explaining: s.consentLine === HOW_IT_WORKS }}
           />
         );
       case 'name':
@@ -953,15 +990,21 @@ export default class App extends Component<object, State> {
         return <Fortune reading={reading} scene={this.sceneFor(reading)} onNext={this.goReveal} />;
       }
       case 'reveal':
-        return <Reveal scores={s.archetypeScores} winner={s.archetypeKey} onNext={this.goType} />;
+        return <Reveal scores={s.archetypeScores} winner={s.archetypeKey} responses={s.responses} onNext={this.goType} />;
       case 'type':
         return (
           <TypeScreen
             behav={s.behav}
+            metrics={s.metrics}
             used={s.reading?.usedCategories ?? usedBehaviorCategories(s.behav)}
-            onFinish={this.goWelcome}
+            archetypeName={archetypeByKey(s.archetypeKey).name}
+            writtenBy={s.reading?.source ?? null}
+            cards={this.drawnCards()}
+            onNext={this.goGoodbye}
           />
         );
+      case 'goodbye':
+        return <OracleScenes speech={speech} scene={{ kind: 'goodbye', onRestart: this.goWelcome }} />;
     }
   }
 

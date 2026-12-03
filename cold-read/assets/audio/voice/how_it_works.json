@@ -1,0 +1,166 @@
+{
+ "id": "how_it_works",
+ "text": "Here's how it works. I ask you eight quick questions, you draw three playing cards, and I read your fortune from both. At the end, I show you how I did it.",
+ "words": [
+  {
+   "word": "Here's",
+   "start": 0.0,
+   "end": 0.302
+  },
+  {
+   "word": "how",
+   "start": 0.337,
+   "end": 0.453
+  },
+  {
+   "word": "it",
+   "start": 0.522,
+   "end": 0.592
+  },
+  {
+   "word": "works.",
+   "start": 0.627,
+   "end": 1.196
+  },
+  {
+   "word": "I",
+   "start": 1.265,
+   "end": 1.324
+  },
+  {
+   "word": "ask",
+   "start": 1.44,
+   "end": 1.649
+  },
+  {
+   "word": "you",
+   "start": 1.707,
+   "end": 1.788
+  },
+  {
+   "word": "eight",
+   "start": 1.869,
+   "end": 2.101
+  },
+  {
+   "word": "quick",
+   "start": 2.171,
+   "end": 2.38
+  },
+  {
+   "word": "questions,",
+   "start": 2.426,
+   "end": 3.216
+  },
+  {
+   "word": "you",
+   "start": 3.286,
+   "end": 3.39
+  },
+  {
+   "word": "draw",
+   "start": 3.448,
+   "end": 3.657
+  },
+  {
+   "word": "three",
+   "start": 3.773,
+   "end": 4.063
+  },
+  {
+   "word": "playing",
+   "start": 4.122,
+   "end": 4.47
+  },
+  {
+   "word": "cards,",
+   "start": 4.528,
+   "end": 5.108
+  },
+  {
+   "word": "and",
+   "start": 5.132,
+   "end": 5.259
+  },
+  {
+   "word": "I",
+   "start": 5.329,
+   "end": 5.352
+  },
+  {
+   "word": "read",
+   "start": 5.468,
+   "end": 5.654
+  },
+  {
+   "word": "your",
+   "start": 5.689,
+   "end": 5.805
+  },
+  {
+   "word": "fortune",
+   "start": 5.863,
+   "end": 6.374
+  },
+  {
+   "word": "from",
+   "start": 6.42,
+   "end": 6.583
+  },
+  {
+   "word": "both.",
+   "start": 6.653,
+   "end": 7.198
+  },
+  {
+   "word": "At",
+   "start": 7.256,
+   "end": 7.384
+  },
+  {
+   "word": "the",
+   "start": 7.419,
+   "end": 7.512
+  },
+  {
+   "word": "end,",
+   "start": 7.593,
+   "end": 8.069
+  },
+  {
+   "word": "I",
+   "start": 8.127,
+   "end": 8.185
+  },
+  {
+   "word": "show",
+   "start": 8.301,
+   "end": 8.51
+  },
+  {
+   "word": "you",
+   "start": 8.591,
+   "end": 8.696
+  },
+  {
+   "word": "how",
+   "start": 8.766,
+   "end": 8.905
+  },
+  {
+   "word": "I",
+   "start": 8.986,
+   "end": 9.009
+  },
+  {
+   "word": "did",
+   "start": 9.125,
+   "end": 9.311
+  },
+  {
+   "word": "it.",
+   "start": 9.369,
+   "end": 9.752
+  }
+ ]
+}

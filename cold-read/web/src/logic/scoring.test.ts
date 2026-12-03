@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ARCHETYPES, PERSONALIZATION, archetypeByKey, type BehaviorScores } from '../content';
 import { fortuneScene, orbitChars } from './fortuneScene';
 import { buildReadingContext, generateReadingLocal } from './reading';
-import { computeArchetype, personalizationSentence, scoreBehavior, NO_METRICS, usedBehaviorCategories } from './scoring';
+import { archetypeContributions, computeArchetype, personalizationSentence, scoreBehavior, NO_METRICS, usedBehaviorCategories } from './scoring';
 
 const NONE: BehaviorScores = {
   bodyMovement: null, handMovements: null, facialExpressiveness: null, speakingSpeed: null,
@@ -109,5 +109,31 @@ describe('fortune scene', () => {
     expect(t.p2).toBeLessThan(t.p3);
     expect(t.p3).toBeLessThan(t.fortuneIn);
     expect(t.fortuneIn).toBeLessThan(t.adviceIn);
+  });
+});
+
+describe('archetypeContributions', () => {
+  it('adds up to every type score, for all 625 answer combinations', () => {
+    for (let a = 1; a <= 5; a++)
+      for (let b = 1; b <= 5; b++)
+        for (let c = 1; c <= 5; c++)
+          for (let d = 1; d <= 5; d++) {
+            const responses = [3, 3, 3, 3, a, b, c, d];
+            const { scores } = computeArchetype(responses);
+            for (const t of ARCHETYPES) {
+              const sum = archetypeContributions(responses, t.key).reduce((n, x) => n + x.points, 0);
+              expect(sum).toBeCloseTo(scores[t.key], 9);
+            }
+          }
+  });
+
+  it('reports the question, the answer and the points', () => {
+    const parts = archetypeContributions([3, 3, 3, 3, 5, 4, 3, 2], 'wildcard');
+    expect(parts).toEqual([
+      { q: 4, answer: 5, points: 2 },
+      { q: 5, answer: 4, points: 1 },
+      { q: 6, answer: 3, points: 0 },
+      { q: 7, answer: 2, points: expect.closeTo(0.7, 9) },
+    ]);
   });
 });

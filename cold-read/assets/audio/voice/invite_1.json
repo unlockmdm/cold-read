@@ -1,65 +1,80 @@
 {
  "id": "invite_1",
- "text": "You there. Yes, you. Would you like me to read your fortune?",
+ "text": "You there. Yes, you. Would you like me to read your fortune in the cards?",
  "words": [
   {
    "word": "You",
    "start": 0.0,
-   "end": 0.221
+   "end": 0.418
   },
   {
    "word": "there.",
-   "start": 0.337,
-   "end": 0.708
+   "start": 0.476,
+   "end": 0.882
   },
   {
    "word": "Yes,",
-   "start": 1.091,
-   "end": 1.683
+   "start": 1.126,
+   "end": 1.544
   },
   {
    "word": "you.",
-   "start": 2.009,
-   "end": 2.45
+   "start": 1.602,
+   "end": 1.881
   },
   {
    "word": "Would",
-   "start": 2.624,
-   "end": 2.821
+   "start": 1.997,
+   "end": 2.171
   },
   {
    "word": "you",
-   "start": 2.844,
-   "end": 2.914
+   "start": 2.194,
+   "end": 2.264
   },
   {
    "word": "like",
-   "start": 2.972,
-   "end": 3.181
+   "start": 2.322,
+   "end": 2.496
   },
   {
    "word": "me",
-   "start": 3.228,
-   "end": 3.309
+   "start": 2.543,
+   "end": 2.624
   },
   {
    "word": "to",
-   "start": 3.355,
-   "end": 3.425
+   "start": 2.67,
+   "end": 2.728
   },
   {
    "word": "read",
-   "start": 3.495,
-   "end": 3.68
+   "start": 2.81,
+   "end": 2.984
   },
   {
    "word": "your",
-   "start": 3.715,
-   "end": 3.831
+   "start": 3.03,
+   "end": 3.146
   },
   {
-   "word": "fortune?",
-   "start": 3.889,
+   "word": "fortune",
+   "start": 3.204,
+   "end": 3.587
+  },
+  {
+   "word": "in",
+   "start": 3.611,
+   "end": 3.669
+  },
+  {
+   "word": "the",
+   "start": 3.715,
+   "end": 3.785
+  },
+  {
+   "word": "cards?",
+   "start": 3.82,
    "end": 4.644
   }
  ]

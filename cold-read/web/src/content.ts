@@ -15,21 +15,25 @@ export type ScreenId =
   | 'readingIntro'
   | 'fortune'
   | 'reveal'
-  | 'type';
+  | 'type'
+  | 'goodbye';
 
 export const SCREEN_ORDER: ScreenId[] = [
   'welcome', 'approach', 'consent', 'name', 'questions', 'draw',
-  'flip', 'thanks', 'readingIntro', 'fortune', 'reveal', 'type',
+  'flip', 'thanks', 'readingIntro', 'fortune', 'reveal', 'type', 'goodbye',
 ];
 
 /* ---------- spoken lines (also in docs/spoken-lines.json) ---------- */
 
-export const CONSENT_INTRO = "Before we begin, may I watch and listen while we talk? Nothing is recorded.";
+/** Said once on the consent screen, before the question: what is about to happen. */
+export const HOW_IT_WORKS =
+  "Here's how it works. I ask you eight quick questions, you draw three playing cards, and I read your fortune from both. At the end, I show you how I did it.";
+export const CONSENT_INTRO = 'While you answer, may I also watch and listen? It helps me read you. Nothing is recorded.';
 /** She calls out to someone who looks like they want a reading. One is picked at random. */
 export const INVITE_LINES = [
-  'You there. Yes, you. Would you like me to read your fortune?',
-  'Ah, I felt you coming. Shall I read your fortune?',
-  'Come closer, traveller. Would you like your fortune told?',
+  'You there. Yes, you. Would you like me to read your fortune in the cards?',
+  'Ah, I felt you coming. Shall I read your fortune? A few questions and three cards are all I need.',
+  'Come closer, traveller. Would you like the cards to tell your fortune?',
 ];
 export const INVITE_REPEAT = 'Would you like your fortune told? Just say yes or no.';
 /** After a first no (or no answer): one gentle push, then she lets them go. */
@@ -60,6 +64,8 @@ export const BALL_CARDS = 'And now, the meaning of your cards.';
 export const BALL_WAIT = 'The mists are still clearing. Just a moment more.';
 export const REVEAL_LINE = 'And this is how your answers shaped who you are.';
 export const TYPE_LINE = 'And this is what I noticed while you answered. Thank you for letting me read for you.';
+/** The last screen. */
+export const GOODBYE_LINE = "That's all for now. Thank you for letting me read your fortune. Nothing about you was saved. Come and see me again sometime.";
 export const NAME_INTRO = "Let's get to know you, shall we? What's your name?";
 export const THANKS_LINE_1 = 'Thank you for sharing with me. I can see you clearly now.';
 export const THANKS_LINE_2 = 'Now, see what I see.';
@@ -70,33 +76,35 @@ export const revealLine = (archetypeName: string) => `The stars are telling me y
 
 export interface Question {
   category: string;
+  /** A few words naming the situation, for the results screens. */
+  short: string;
   prompt: string;
   options: string[];
 }
 
 export const QUIZ: Question[] = [
-  { category: 'Social awareness', prompt: 'You are catching up with a close friend. What do you notice?', options: [
+  { category: 'Social awareness', short: 'Catching up with a friend', prompt: 'You are catching up with a close friend. What do you notice?', options: [
     "The funny story they're telling me", "The words they're using", 'Their mood', 'Their facial expressions', 'Tiny changes in body language',
   ] },
-  { category: 'Self-presentation', prompt: 'You are going out for lunch. What will you wear?', options: [
+  { category: 'Self-presentation', short: 'Getting dressed for lunch', prompt: 'You are going out for lunch. What will you wear?', options: [
     "Whatever I pull first, I'm lazy.", 'Comfy clothes. Maybe sweat pants.', "A simple outfit that's effortless.", 'A planned outfit.', 'A carefully curated outfit with accessories',
   ] },
-  { category: 'Speaking speed', prompt: 'You tell your close friend exciting news. What happens?', options: [
+  { category: 'Speaking speed', short: 'Telling exciting news', prompt: 'You tell your close friend exciting news. What happens?', options: [
     'I tell the story slowly, keeping in all the details.', 'I slow down to emphasize the important parts.', 'I tell the story how I normally would speak.', 'Most of my words come out too fast. Oops!', 'I talk so fast I can barely breathe!',
   ] },
-  { category: 'Speaking volume', prompt: 'You tell a funny story at a social event. How does it go?', options: [
+  { category: 'Speaking volume', short: 'Telling a funny story', prompt: 'You tell a funny story at a social event. How does it go?', options: [
     "I don't notice my volume as I'm focused on the story.", 'I talk quieter if someone points it out.', 'I notice parts where I am loud.', 'When I notice people around me, I talk quieter.', 'I am always aware of my volume.',
   ] },
-  { category: 'Extroversion / introversion', prompt: 'You spent hours at the bar. What is next?', options: [
+  { category: 'Extroversion / introversion', short: 'After the bar', prompt: 'You spent hours at the bar. What is next?', options: [
     'Go home to sleep. Goodnight.', 'Leave when my friend leaves', 'Stay a bit longer', 'Go find more people to talk to', 'Ask where the after party is at',
   ] },
-  { category: 'Passive vs. assertive', prompt: "Your friends can't decide on where to eat. What do you do?", options: [
+  { category: 'Passive vs. assertive', short: 'Choosing where to eat', prompt: "Your friends can't decide on where to eat. What do you do?", options: [
     'Wait for someone to choose', "Ask for someone else's idea", 'Suggest an idea', 'Convince them of your idea', 'Force everyone to agree on a place',
   ] },
-  { category: 'Thinking vs. feeling', prompt: 'You are picking a gift for a loved one. What is important?', options: [
+  { category: 'Thinking vs. feeling', short: 'Picking a gift', prompt: 'You are picking a gift for a loved one. What is important?', options: [
     'Giving something sensible, like a gift card or money.', "Finding something they'll actually use.", 'Getting something functional and meaningful.', 'Picking something they once said they wanted.', 'Gifting them something new with a deep meaning.',
   ] },
-  { category: 'Judging vs. perceiving', prompt: 'You have a trip coming up. What do you do?', options: [
+  { category: 'Judging vs. perceiving', short: 'Planning a trip', prompt: 'You have a trip coming up. What do you do?', options: [
     'Just follow the vibes, day by day.', 'I know some spots I might visit.', 'My days are roughly planned out.', 'I have all the important things booked.', "Everything's researched and booked; a full itinerary by the hour!",
   ] },
 ];

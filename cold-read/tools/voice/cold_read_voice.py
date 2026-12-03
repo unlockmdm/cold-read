@@ -31,10 +31,11 @@ MODEL_ID = "eleven_multilingual_v2"
 VOICE_SETTINGS = {"stability": 0.5, "similarity_boost": 0.8, "style": 0.3, "use_speaker_boost": True}
 
 LINES = [
-    ("consent_intro", "Before we begin, may I watch and listen while we talk? Nothing is recorded."),
-    ("invite_1", "You there. Yes, you. Would you like me to read your fortune?"),
-    ("invite_2", "Ah, I felt you coming. Shall I read your fortune?"),
-    ("invite_3", "Come closer, traveller. Would you like your fortune told?"),
+    ("how_it_works", "Here's how it works. I ask you eight quick questions, you draw three playing cards, and I read your fortune from both. At the end, I show you how I did it."),
+    ("consent_intro", "While you answer, may I also watch and listen? It helps me read you. Nothing is recorded."),
+    ("invite_1", "You there. Yes, you. Would you like me to read your fortune in the cards?"),
+    ("invite_2", "Ah, I felt you coming. Shall I read your fortune? A few questions and three cards are all I need."),
+    ("invite_3", "Come closer, traveller. Would you like the cards to tell your fortune?"),
     ("invite_repeat", "Would you like your fortune told? Just say yes or no."),
     ("invite_decline", "Another time, then. The cards will wait for you."),
     ("consent_repeat", "Sorry, was that a yes or a no?"),
@@ -56,6 +57,7 @@ LINES = [
     ("ball_wait", "The mists are still clearing. Just a moment more."),
     ("reveal_line", "And this is how your answers shaped who you are."),
     ("type_line", "And this is what I noticed while you answered. Thank you for letting me read for you."),
+    ("goodbye", "That's all for now. Thank you for letting me read your fortune. Nothing about you was saved. Come and see me again sometime."),
     ("name_intro", "Let's get to know you, shall we? What's your name?"),
     ("q1", "You are catching up with a close friend. What do you notice?"),
     ("q2", "You are going out for lunch. What will you wear?"),

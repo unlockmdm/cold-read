@@ -43,6 +43,36 @@ export function computeArchetype(responses: Responses): ArchetypeResult {
 }
 
 /**
+ * The same formulas as computeArchetype, written as one weight per question
+ * (Q5-Q8, index 4-7): each answer adds weight x (answer - 3) to a type.
+ * Used to show which answers gave the winning type its points.
+ */
+export const ARCHETYPE_WEIGHTS: Record<ArchetypeKey, [number, number, number, number]> = {
+  wildcard: [1, 1, 0, -0.7],
+  wandering: [-0.3, 0, 1, -1],
+  curious: [-1, -1, 0, 0.3],
+  planner: [0, 0.7, -1, 1],
+  comfort: [-0.5, -1, 1, 0],
+};
+
+export interface Contribution {
+  /** Question index, 4-7. */
+  q: number;
+  /** The visitor's answer, 1-5. */
+  answer: number;
+  /** Points this answer gave the type (can be negative or zero). */
+  points: number;
+}
+
+/** How each of Q5-Q8 moved one type's score. The points add up to that type's score. */
+export function archetypeContributions(responses: Responses, key: ArchetypeKey): Contribution[] {
+  return ARCHETYPE_WEIGHTS[key].map((w, i) => {
+    const answer = responses[4 + i] ?? 3;
+    return { q: 4 + i, answer, points: w * (answer - 3) };
+  });
+}
+
+/**
  * Q1-Q4: the answer furthest from 3 (ties: lowest question number) adds its
  * high (4-5) or low (1-2) line. All 3s add nothing.
  */

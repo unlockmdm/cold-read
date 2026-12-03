@@ -1,51 +1,66 @@
 {
  "id": "invite_3",
- "text": "Come closer, traveller. Would you like your fortune told?",
+ "text": "Come closer, traveller. Would you like the cards to tell your fortune?",
  "words": [
   {
    "word": "Come",
    "start": 0.0,
-   "end": 0.267
+   "end": 0.499
   },
   {
    "word": "closer,",
-   "start": 0.313,
-   "end": 0.917
+   "start": 0.557,
+   "end": 1.184
   },
   {
    "word": "traveller.",
-   "start": 0.94,
-   "end": 1.556
+   "start": 1.207,
+   "end": 1.881
   },
   {
    "word": "Would",
-   "start": 1.614,
-   "end": 1.811
+   "start": 1.997,
+   "end": 2.183
   },
   {
    "word": "you",
-   "start": 1.858,
-   "end": 1.939
+   "start": 2.218,
+   "end": 2.287
   },
   {
    "word": "like",
-   "start": 2.009,
-   "end": 2.229
+   "start": 2.345,
+   "end": 2.577
+  },
+  {
+   "word": "the",
+   "start": 2.624,
+   "end": 2.694
+  },
+  {
+   "word": "cards",
+   "start": 2.74,
+   "end": 3.216
+  },
+  {
+   "word": "to",
+   "start": 3.297,
+   "end": 3.39
+  },
+  {
+   "word": "tell",
+   "start": 3.46,
+   "end": 3.692
   },
   {
    "word": "your",
-   "start": 2.264,
-   "end": 2.403
+   "start": 3.762,
+   "end": 3.901
   },
   {
-   "word": "fortune",
-   "start": 2.473,
-   "end": 3.065
-  },
-  {
-   "word": "told?",
-   "start": 3.111,
-   "end": 3.808
+   "word": "fortune?",
+   "start": 3.971,
+   "end": 4.644
   }
  ]
 }

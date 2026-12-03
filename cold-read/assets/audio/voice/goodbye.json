@@ -1,0 +1,121 @@
+{
+ "id": "goodbye",
+ "text": "That's all for now. Thank you for letting me read your fortune. Nothing about you was saved. Come and see me again sometime.",
+ "words": [
+  {
+   "word": "That's",
+   "start": 0.0,
+   "end": 0.58
+  },
+  {
+   "word": "all",
+   "start": 0.627,
+   "end": 0.766
+  },
+  {
+   "word": "for",
+   "start": 0.824,
+   "end": 0.94
+  },
+  {
+   "word": "now.",
+   "start": 0.998,
+   "end": 1.37
+  },
+  {
+   "word": "Thank",
+   "start": 1.521,
+   "end": 1.846
+  },
+  {
+   "word": "you",
+   "start": 1.939,
+   "end": 2.078
+  },
+  {
+   "word": "for",
+   "start": 2.229,
+   "end": 2.38
+  },
+  {
+   "word": "letting",
+   "start": 2.426,
+   "end": 2.705
+  },
+  {
+   "word": "me",
+   "start": 2.763,
+   "end": 2.856
+  },
+  {
+   "word": "read",
+   "start": 2.937,
+   "end": 3.17
+  },
+  {
+   "word": "your",
+   "start": 3.228,
+   "end": 3.367
+  },
+  {
+   "word": "fortune.",
+   "start": 3.437,
+   "end": 4.156
+  },
+  {
+   "word": "Nothing",
+   "start": 4.238,
+   "end": 4.632
+  },
+  {
+   "word": "about",
+   "start": 4.702,
+   "end": 4.981
+  },
+  {
+   "word": "you",
+   "start": 5.062,
+   "end": 5.271
+  },
+  {
+   "word": "was",
+   "start": 5.422,
+   "end": 5.596
+  },
+  {
+   "word": "saved.",
+   "start": 5.677,
+   "end": 6.385
+  },
+  {
+   "word": "Come",
+   "start": 6.432,
+   "end": 6.815
+  },
+  {
+   "word": "and",
+   "start": 6.861,
+   "end": 7.047
+  },
+  {
+   "word": "see",
+   "start": 7.14,
+   "end": 7.396
+  },
+  {
+   "word": "me",
+   "start": 7.454,
+   "end": 7.581
+  },
+  {
+   "word": "again",
+   "start": 7.639,
+   "end": 8.011
+  },
+  {
+   "word": "sometime.",
+   "start": 8.139,
+   "end": 9.056
+  }
+ ]
+}

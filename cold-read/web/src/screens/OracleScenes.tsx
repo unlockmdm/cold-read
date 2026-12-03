@@ -1,5 +1,6 @@
 import { IMG } from '../assets';
 import { Caption } from '../components/Caption';
+import { HowSteps } from '../components/HowSteps';
 import { ListeningCue } from '../components/ListeningCue';
 import { OracleRig } from '../components/OracleRig';
 import type { Mouth } from '../logic/voice';
@@ -13,12 +14,13 @@ interface Speech {
 
 type Scene =
   | { kind: 'approach' }
-  | { kind: 'consent'; onYes: () => void; onNo: () => void; listening: boolean }
+  | { kind: 'consent'; onYes: () => void; onNo: () => void; listening: boolean; explaining: boolean }
   | { kind: 'name'; name: string; onName: (v: string) => void; onContinue: () => void }
-  | { kind: 'thanks'; ballVisible: boolean };
+  | { kind: 'thanks'; ballVisible: boolean }
+  | { kind: 'goodbye'; onRestart: () => void };
 
 /**
- * Close-up of the fortune teller for approach, consent, name and thanks.
+ * Close-up of the fortune teller for approach, consent, name, thanks and goodbye.
  * One rig, so moving between these screens keeps her in place.
  */
 export function OracleScenes({ scene, speech }: { scene: Scene; speech: Speech }) {
@@ -36,7 +38,8 @@ export function OracleScenes({ scene, speech }: { scene: Scene; speech: Speech }
             talking={speech.talking}
             style={{ maxWidth: 640, bottom: 'calc(12vh + 110px)' }}
           />
-          <div className="quiz-choices" style={{ bottom: '12vh', ...choices }}>
+          {scene.explaining && <HowSteps className="consent-steps" />}
+          <div className="quiz-choices" style={{ bottom: '12vh', ...choices, ...(scene.explaining ? { opacity: 0, pointerEvents: 'none' as const } : {}) }}>
             <button className="quiz-choice" onClick={scene.onYes}>
               Yes
             </button>
@@ -74,6 +77,23 @@ export function OracleScenes({ scene, speech }: { scene: Scene; speech: Speech }
               <button className="btn btn-primary" style={{ marginTop: 30 }} onClick={scene.onContinue}>
                 Continue →
               </button>
+            </div>
+          </div>
+        </>
+      )}
+
+      {scene.kind === 'goodbye' && (
+        <>
+          <div className="goodbye-scrim" aria-hidden="true" />
+          {/* What she says is on screen as the title and line below, so no caption box here. */}
+          <div className="goodbye-end">
+            <h1 className="display goodbye-title">That's all for now</h1>
+            <p className="goodbye-line">Thank you for letting me read your fortune.</p>
+            <div className="goodbye-actions" style={choices}>
+              <button className="btn btn-primary" onClick={scene.onRestart}>
+                Start over
+              </button>
+              <p className="note goodbye-note">Nothing was saved.</p>
             </div>
           </div>
         </>

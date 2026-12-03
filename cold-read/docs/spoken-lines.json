@@ -1,7 +1,111 @@
 [
  [
+  "how_it_works",
+  "Here's how it works. I ask you eight quick questions, you draw three playing cards, and I read your fortune from both. At the end, I show you how I did it."
+ ],
+ [
   "consent_intro",
-  "Welcome. I'm glad you came. We'll go through a few questions, then you'll pull three cards and I'll tell you what they mean. While we talk, I'll be watching through your camera and listening through your microphone, just to notice how you move and speak. Nothing is recorded, and it's gone the moment we finish. Do I have your permission?"
+  "While you answer, may I also watch and listen? It helps me read you. Nothing is recorded."
+ ],
+ [
+  "invite_1",
+  "You there. Yes, you. Would you like me to read your fortune in the cards?"
+ ],
+ [
+  "invite_2",
+  "Ah, I felt you coming. Shall I read your fortune? A few questions and three cards are all I need."
+ ],
+ [
+  "invite_3",
+  "Come closer, traveller. Would you like the cards to tell your fortune?"
+ ],
+ [
+  "invite_repeat",
+  "Would you like your fortune told? Just say yes or no."
+ ],
+ [
+  "invite_decline",
+  "Another time, then. The cards will wait for you."
+ ],
+ [
+  "consent_repeat",
+  "Sorry, was that a yes or a no?"
+ ],
+ [
+  "invite_nudge",
+  "Are you sure? It only takes a few minutes, and your cards may surprise you."
+ ],
+ [
+  "invite_unsure",
+  "No matter. I'll be right here if you change your mind."
+ ],
+ [
+  "consent_no",
+  "That's alright. Your answers and your cards will be enough."
+ ],
+ [
+  "fortune_next",
+  "Now, let me show you what shaped your reading."
+ ],
+ [
+  "greet_no_name",
+  "Nice to meet you."
+ ],
+ [
+  "draw_past",
+  "This first card is your past."
+ ],
+ [
+  "draw_present",
+  "Now draw a second card for your present, and lay it face up."
+ ],
+ [
+  "draw_future",
+  "And one last card, for your future."
+ ],
+ [
+  "draw_nudge",
+  "Take your time. Lay the card face up where I can see it."
+ ],
+ [
+  "flip_intro",
+  "Now, let's turn them over, one at a time."
+ ],
+ [
+  "flip_done",
+  "Let me look closer at what they mean."
+ ],
+ [
+  "ball_quiz",
+  "First, I take in your answers."
+ ],
+ [
+  "ball_behavior",
+  "Now, the little things I noticed about you."
+ ],
+ [
+  "ball_no_behavior",
+  "You kept your camera closed to me, so your answers will speak for you."
+ ],
+ [
+  "ball_cards",
+  "And now, the meaning of your cards."
+ ],
+ [
+  "ball_wait",
+  "The mists are still clearing. Just a moment more."
+ ],
+ [
+  "reveal_line",
+  "And this is how your answers shaped who you are."
+ ],
+ [
+  "type_line",
+  "And this is what I noticed while you answered. Thank you for letting me read for you."
+ ],
+ [
+  "goodbye",
+  "That's all for now. Thank you for letting me read your fortune. Nothing about you was saved. Come and see me again sometime."
  ],
  [
   "name_intro",

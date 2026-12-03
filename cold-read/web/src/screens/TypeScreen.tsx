@@ -1,98 +1,163 @@
-import { BEHAVIOR_META, BEHAVIOR_ORDER, OBS_META, type BehaviorKey, type BehaviorScores } from '../content';
+import { BEHAVIOR_META, BEHAVIOR_ORDER, OBS_META, type BehaviorKey, type BehaviorScores, type DrawnCard } from '../content';
+import { IconBall, IconCamera, IconCards, IconEye, IconMic, IconQuestion, IconTimer } from '../components/Icons';
+import { MEASURES, SOURCES, scalePosition, type Source } from '../logic/measures';
+import type { BehaviorMetrics } from '../logic/scoring';
 
 const LABELS: Partial<Record<BehaviorKey, string>> = { facialExpressiveness: 'Facial expression' };
+const SOURCE_ICON: Record<Source, JSX.Element> = { camera: <IconCamera />, microphone: <IconMic />, timer: <IconTimer /> };
 
 /**
- * "What I noticed while you answered": the 70/30 split, then one row per PRD
- * category with the observed level and the wording it produced. Must fit one
- * screen without scrolling (README section 15).
+ * "What I noticed while you answered". The 70/30 split first, then every
+ * measurement grouped by the sensor it came from: the visitor's own number,
+ * where it sits on a Low / Moderate / High scale, and the wording it produced
+ * (cause and effect, README section 15). A last panel shows how all the
+ * sources came together. Fits one screen without scrolling.
  */
 export function TypeScreen({
   behav,
+  metrics,
   used,
-  onFinish,
+  archetypeName,
+  writtenBy,
+  cards,
+  onNext,
 }: {
   behav: BehaviorScores | null;
-  /** Categories tagged "Used most": the same ones the fortune leaned on. */
+  /** The raw numbers behind each score; null for a category means nothing was measured. */
+  metrics: BehaviorMetrics | null;
+  /** Categories the fortune leaned on most. */
   used: BehaviorKey[];
-  onFinish: () => void;
+  archetypeName: string;
+  /** Who wrote the fortune: Claude, or the rule-based fallback. */
+  writtenBy: 'api' | 'rules' | null;
+  cards: DrawnCard[];
+  onNext: () => void;
 }) {
   const any = BEHAVIOR_ORDER.some((k) => behav?.[k] != null);
+  const usedWords = used.filter((k) => behav?.[k] != null).map((k) => OBS_META[k].effect[behav![k]! - 1].toLowerCase());
+
+  const tile = (key: BehaviorKey) => {
+    const lvl = behav?.[key] ?? null;
+    const m = MEASURES[key];
+    const v = metrics?.[m.metric] ?? null;
+    const label = LABELS[key] ?? BEHAVIOR_META[key].label;
+    const isUsed = lvl != null && used.includes(key);
+    const seen = OBS_META[key].seen;
+    return (
+      <div key={key} className={'how-tile' + (lvl == null ? ' off' : '') + (isUsed ? ' used' : '')}>
+        <div className="how-tile-top">
+          <span className="how-name">{label}</span>
+          {isUsed && <span className="how-tag">Used most</span>}
+        </div>
+        <p className="how-value">{lvl == null ? 'Not picked up' : v != null ? m.describe(v) : `Measured as ${seen[lvl - 1].toLowerCase()}`}</p>
+        <div className="how-scale" aria-label={lvl == null ? `${label}: not picked up` : `${label}: ${['low', 'moderate', 'high'][lvl - 1]}`}>
+          <div className="how-track">
+            {[1, 2, 3].map((n) => (
+              <span key={n} className={lvl === n ? 'on' : ''} />
+            ))}
+            {lvl != null && <i className="how-dot" style={{ left: `${(v != null ? scalePosition(m, v, lvl) : (lvl - 0.5) / 3) * 100}%` }} />}
+          </div>
+          <div className="how-scale-labels" aria-hidden="true">
+            {seen.map((w, i) => (
+              <span key={w} className={lvl === i + 1 ? 'on' : ''}>
+                {w}
+              </span>
+            ))}
+          </div>
+        </div>
+        <p className="how-effect">
+          <span aria-hidden="true">→ </span>
+          {lvl == null ? 'Left out of your fortune' : OBS_META[key].effect[lvl - 1]}
+        </p>
+      </div>
+    );
+  };
 
   return (
-    <div className="stack">
+    <div className="stack how">
       <span className="eyebrow fade-block">Behind the curtain</span>
-      <h1 className="display fade-block" style={{ margin: '10px 0 0', fontSize: 'clamp(28px,4vw,42px)', animationDelay: '80ms' }}>
+      <h1 className="display fade-block how-title" style={{ animationDelay: '80ms' }}>
         What I noticed while you answered
       </h1>
-      <div style={{ height: 'clamp(16px,3vh,28px)' }} />
-      <div className="obs fade-block" style={{ animationDelay: '240ms' }}>
-        <div className="obs-weight-labels">
+
+      <div className="how-split fade-block" style={{ animationDelay: '160ms' }}>
+        <div className="how-split-row">
           <span>
-            <b>70%</b> your answers
+            <b>70%</b> Your answers
           </span>
           <span>
-            what I noticed <b>{any ? '30%' : '0%'}</b>
+            What I noticed <b>{any ? '30%' : '0%'}</b>
           </span>
         </div>
-        <div className="obs-weight" aria-hidden="true">
-          <span style={{ flex: 70, background: 'rgba(243,236,228,.28)' }} />
-          <span style={{ flex: 30, background: any ? 'var(--copper)' : 'rgba(243,236,228,.08)' }} />
+        <div className="how-split-bar" aria-hidden="true">
+          <span style={{ flex: any ? 70 : 100 }} />
+          {any && <span className="noticed" style={{ flex: 30 }} />}
         </div>
-        <p className="obs-weight-note">
-          {any
-            ? 'It only tuned the wording of your fortune.'
-            : 'The camera and microphone were off, so your fortune came from your answers alone.'}
-        </p>
-        <div className="obs-head" aria-hidden="true">
-          <span>Category</span>
-          <span className="obs-scale">
-            <span>Low</span>
-            <span>Moderate</span>
-            <span>High</span>
-          </span>
-          <span className="obs-arrow" />
-          <span className="obs-effect-h">So the fortune used</span>
+        <div className="how-split-row how-split-notes">
+          <span>Picked your type and the themes</span>
+          <span>{any ? 'Only tuned the wording' : 'Camera and mic were off'}</span>
         </div>
-        {BEHAVIOR_ORDER.map((key) => {
-          const om = OBS_META[key];
-          const lvl = behav?.[key] ?? null;
-          const has = lvl != null;
-          const label = LABELS[key] ?? BEHAVIOR_META[key].label;
-          const isUsed = has && used.includes(key);
-          return (
-            <div key={key} className={'obs-row' + (!has ? ' off' : isUsed ? ' used' : '')}>
-              <span className="obs-name">{label}</span>
-              <div
-                className="obs-seg"
-                aria-label={has ? `${label}: ${['low', 'moderate', 'high'][lvl - 1]}, ${om.seen[lvl - 1].toLowerCase()}` : `${label}: not picked up`}
-              >
-                {[1, 2, 3].map((n) => (
-                  <span key={n} className={has && lvl === n ? 'on' : ''}>
-                    {has && lvl === n ? om.seen[n - 1] : ''}
-                  </span>
-                ))}
-              </div>
-              <span className="obs-arrow" aria-hidden="true">
-                {has ? '→' : '–'}
-              </span>
-              <span className="obs-effect">
-                {has ? om.effect[lvl - 1] : 'Not picked up, left out'}
-                {isUsed && <span className="obs-tag">Used most</span>}
-              </span>
-            </div>
-          );
-        })}
       </div>
-      <p className="obs-foot fade-block" style={{ animationDelay: '340ms' }}>
-        Clues, not conclusions. Your type came from your answers alone.
+
+      <div className="how-grid fade-block" style={{ animationDelay: '260ms' }}>
+        {SOURCES.map((g) => (
+          <section key={g.source} className="how-col" aria-label={g.title}>
+            <header className="how-col-head">
+              <span className="how-col-title">
+                {SOURCE_ICON[g.source]}
+                {g.title}
+              </span>
+              <span className="how-col-how">{g.how}</span>
+            </header>
+            {g.keys.map(tile)}
+            {g.source === 'timer' && (
+              <div className="how-sum">
+                <p className="how-sum-title">How it all came together</p>
+                <ul>
+                  <li>
+                    <IconQuestion size={16} />
+                    <span>
+                      Questions 5 to 8 <b>→ {archetypeName}</b>
+                    </span>
+                  </li>
+                  <li>
+                    <IconQuestion size={16} />
+                    <span>
+                      Questions 1 to 4 <b>→ themes</b>
+                    </span>
+                  </li>
+                  <li>
+                    <IconEye size={16} />
+                    <span>
+                      What I noticed <b>→ {usedWords.length ? usedWords.join(', ') : 'nothing, it was off'}</b>
+                    </span>
+                  </li>
+                  <li>
+                    <IconCards size={16} />
+                    <span>
+                      Your cards <b>→ {cards.map((c) => `${c.rank}${c.suitChar}`).join(' ')}</b>, the past, present and future
+                    </span>
+                  </li>
+                </ul>
+                <p className="how-sum-foot">
+                  <IconBall size={16} />
+                  {writtenBy === 'api' ? 'Claude, an AI, wrote your fortune from all of this.' : 'Your fortune was put together from set sentences, using these rules.'}
+                </p>
+              </div>
+            )}
+          </section>
+        ))}
+      </div>
+
+      <p className="how-foot fade-block" style={{ animationDelay: '360ms' }}>
+        Clues, not conclusions. A camera can see a smile, but not how you feel.
       </p>
-      <button className="btn btn-primary fade-block" style={{ marginTop: 'clamp(12px,2.2vh,20px)', padding: '14px 28px', animationDelay: '420ms' }} onClick={onFinish}>
-        Finish &amp; erase
-      </button>
-      <span className="note" style={{ marginTop: 8, fontSize: 12 }}>
-        Saved: nothing
-      </span>
+      <div className="how-end fade-block" style={{ animationDelay: '440ms' }}>
+        <span className="display how-thanks">Thank you for letting me read you.</span>
+        <button className="btn btn-primary" onClick={onNext}>
+          Next →
+        </button>
+      </div>
     </div>
   );
 }
