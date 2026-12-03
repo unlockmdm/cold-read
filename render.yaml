@@ -1,0 +1,23 @@
+# Render Blueprint: the full Cold Read station on Render's free plan.
+# One web service builds cold-read/web and runs cold-read/server, which serves
+# the station, the phone card camera page and the API from one https address.
+# The two API keys are entered in the Render dashboard, never in this repo.
+services:
+  - type: web
+    name: cold-read
+    runtime: node
+    plan: free
+    rootDir: cold-read
+    buildCommand: cd web && npm ci --include=dev && npm run build && cd ../server && npm ci --include=dev
+    startCommand: cd server && node --import tsx src/index.ts
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: CARD_RECOGNIZER
+        value: claude
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ELEVENLABS_API_KEY
+        sync: false
