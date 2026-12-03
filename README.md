@@ -5,7 +5,7 @@ GBDA 414, Assignment 2
 
 ### ▶ Try it live: **https://unlockmdm.github.io/cold-read/**
 
-Full version with phone card scanning, Claude-written fortunes and live voice: deployed on Render's free plan from `render.yaml` ([deploy your own](https://render.com/deploy?repo=https://github.com/unlockmdm/cold-read)). It sleeps when unused, so the first visit can take about a minute.
+Full version with phone card scanning, Claude-written fortunes and live voice: **https://cold-read-enfk.onrender.com**, on Render's free plan from `render.yaml` ([deploy your own](https://render.com/deploy?repo=https://github.com/unlockmdm/cold-read)). It sleeps when unused, so the first visit can take about a minute.
 
 Best in Chrome on a laptop, full screen. No install needed. The live link runs the station in `cold-read/` without a server: fortunes come from the rule-based writer, lines that are not pre-recorded use the browser voice, and cards are drawn with the on-screen button. The full exhibit (Claude-written fortunes, live voice, phone card camera) runs locally; see `cold-read/README.md`.
 
