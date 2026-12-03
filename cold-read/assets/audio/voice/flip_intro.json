@@ -1,0 +1,51 @@
+{
+ "id": "flip_intro",
+ "text": "Now, let's turn them over, one at a time.",
+ "words": [
+  {
+   "word": "Now,",
+   "start": 0.0,
+   "end": 0.267
+  },
+  {
+   "word": "let's",
+   "start": 0.302,
+   "end": 0.534
+  },
+  {
+   "word": "turn",
+   "start": 0.58,
+   "end": 0.789
+  },
+  {
+   "word": "them",
+   "start": 0.836,
+   "end": 0.952
+  },
+  {
+   "word": "over,",
+   "start": 1.01,
+   "end": 1.416
+  },
+  {
+   "word": "one",
+   "start": 1.486,
+   "end": 1.776
+  },
+  {
+   "word": "at",
+   "start": 1.823,
+   "end": 1.95
+  },
+  {
+   "word": "a",
+   "start": 1.997,
+   "end": 2.032
+  },
+  {
+   "word": "time.",
+   "start": 2.09,
+   "end": 2.601
+  }
+ ]
+}

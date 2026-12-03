@@ -1,0 +1,51 @@
+{
+ "id": "invite_decline",
+ "text": "Another time, then. The cards will wait for you.",
+ "words": [
+  {
+   "word": "Another",
+   "start": 0.0,
+   "end": 0.43
+  },
+  {
+   "word": "time,",
+   "start": 0.488,
+   "end": 0.859
+  },
+  {
+   "word": "then.",
+   "start": 0.882,
+   "end": 1.277
+  },
+  {
+   "word": "The",
+   "start": 1.393,
+   "end": 1.509
+  },
+  {
+   "word": "cards",
+   "start": 1.567,
+   "end": 2.067
+  },
+  {
+   "word": "will",
+   "start": 2.136,
+   "end": 2.322
+  },
+  {
+   "word": "wait",
+   "start": 2.368,
+   "end": 2.589
+  },
+  {
+   "word": "for",
+   "start": 2.682,
+   "end": 2.81
+  },
+  {
+   "word": "you.",
+   "start": 2.879,
+   "end": 3.251
+  }
+ ]
+}

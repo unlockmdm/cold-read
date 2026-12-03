@@ -1,0 +1,66 @@
+{
+ "id": "q6",
+ "text": "Your friends can't decide on where to eat. What do you do?",
+ "words": [
+  {
+   "word": "Your",
+   "start": 0.0,
+   "end": 0.209
+  },
+  {
+   "word": "friends",
+   "start": 0.267,
+   "end": 0.65
+  },
+  {
+   "word": "can't",
+   "start": 0.72,
+   "end": 0.975
+  },
+  {
+   "word": "decide",
+   "start": 1.022,
+   "end": 1.405
+  },
+  {
+   "word": "on",
+   "start": 1.44,
+   "end": 1.509
+  },
+  {
+   "word": "where",
+   "start": 1.556,
+   "end": 1.741
+  },
+  {
+   "word": "to",
+   "start": 1.788,
+   "end": 1.846
+  },
+  {
+   "word": "eat.",
+   "start": 1.939,
+   "end": 2.403
+  },
+  {
+   "word": "What",
+   "start": 2.554,
+   "end": 2.752
+  },
+  {
+   "word": "do",
+   "start": 2.798,
+   "end": 2.868
+  },
+  {
+   "word": "you",
+   "start": 2.937,
+   "end": 3.03
+  },
+  {
+   "word": "do?",
+   "start": 3.088,
+   "end": 3.483
+  }
+ ]
+}

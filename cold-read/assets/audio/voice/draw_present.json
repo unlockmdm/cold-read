@@ -1,0 +1,71 @@
+{
+ "id": "draw_present",
+ "text": "Now draw a second card for your present, and lay it face up.",
+ "words": [
+  {
+   "word": "Now",
+   "start": 0.0,
+   "end": 0.163
+  },
+  {
+   "word": "draw",
+   "start": 0.209,
+   "end": 0.43
+  },
+  {
+   "word": "a",
+   "start": 0.499,
+   "end": 0.534
+  },
+  {
+   "word": "second",
+   "start": 0.604,
+   "end": 0.917
+  },
+  {
+   "word": "card",
+   "start": 0.987,
+   "end": 1.358
+  },
+  {
+   "word": "for",
+   "start": 1.416,
+   "end": 1.521
+  },
+  {
+   "word": "your",
+   "start": 1.567,
+   "end": 1.683
+  },
+  {
+   "word": "present,",
+   "start": 1.741,
+   "end": 2.334
+  },
+  {
+   "word": "and",
+   "start": 2.368,
+   "end": 2.508
+  },
+  {
+   "word": "lay",
+   "start": 2.577,
+   "end": 2.74
+  },
+  {
+   "word": "it",
+   "start": 2.798,
+   "end": 2.868
+  },
+  {
+   "word": "face",
+   "start": 2.926,
+   "end": 3.239
+  },
+  {
+   "word": "up.",
+   "start": 3.274,
+   "end": 3.762
+  }
+ ]
+}

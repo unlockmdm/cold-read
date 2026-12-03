@@ -1,0 +1,51 @@
+{
+ "id": "q5",
+ "text": "You spent hours at the bar. What is next?",
+ "words": [
+  {
+   "word": "You",
+   "start": 0.0,
+   "end": 0.139
+  },
+  {
+   "word": "spent",
+   "start": 0.197,
+   "end": 0.43
+  },
+  {
+   "word": "hours",
+   "start": 0.488,
+   "end": 0.813
+  },
+  {
+   "word": "at",
+   "start": 0.859,
+   "end": 0.929
+  },
+  {
+   "word": "the",
+   "start": 0.952,
+   "end": 1.022
+  },
+  {
+   "word": "bar.",
+   "start": 1.057,
+   "end": 1.405
+  },
+  {
+   "word": "What",
+   "start": 1.44,
+   "end": 1.591
+  },
+  {
+   "word": "is",
+   "start": 1.637,
+   "end": 1.707
+  },
+  {
+   "word": "next?",
+   "start": 1.788,
+   "end": 2.368
+  }
+ ]
+}

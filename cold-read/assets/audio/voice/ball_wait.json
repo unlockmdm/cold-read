@@ -1,0 +1,51 @@
+{
+ "id": "ball_wait",
+ "text": "The mists are still clearing. Just a moment more.",
+ "words": [
+  {
+   "word": "The",
+   "start": 0.0,
+   "end": 0.139
+  },
+  {
+   "word": "mists",
+   "start": 0.197,
+   "end": 0.673
+  },
+  {
+   "word": "are",
+   "start": 0.731,
+   "end": 0.859
+  },
+  {
+   "word": "still",
+   "start": 0.894,
+   "end": 1.103
+  },
+  {
+   "word": "clearing.",
+   "start": 1.173,
+   "end": 1.765
+  },
+  {
+   "word": "Just",
+   "start": 1.916,
+   "end": 2.252
+  },
+  {
+   "word": "a",
+   "start": 2.322,
+   "end": 2.392
+  },
+  {
+   "word": "moment",
+   "start": 2.485,
+   "end": 2.81
+  },
+  {
+   "word": "more.",
+   "start": 2.868,
+   "end": 3.39
+  }
+ ]
+}

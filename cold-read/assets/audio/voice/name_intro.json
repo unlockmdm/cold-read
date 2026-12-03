@@ -1,0 +1,56 @@
+{
+ "id": "name_intro",
+ "text": "Let's get to know you, shall we? What's your name?",
+ "words": [
+  {
+   "word": "Let's",
+   "start": 0.0,
+   "end": 0.255
+  },
+  {
+   "word": "get",
+   "start": 0.302,
+   "end": 0.441
+  },
+  {
+   "word": "to",
+   "start": 0.488,
+   "end": 0.557
+  },
+  {
+   "word": "know",
+   "start": 0.615,
+   "end": 0.789
+  },
+  {
+   "word": "you,",
+   "start": 0.859,
+   "end": 1.01
+  },
+  {
+   "word": "shall",
+   "start": 1.033,
+   "end": 1.265
+  },
+  {
+   "word": "we?",
+   "start": 1.335,
+   "end": 1.579
+  },
+  {
+   "word": "What's",
+   "start": 1.625,
+   "end": 1.881
+  },
+  {
+   "word": "your",
+   "start": 1.916,
+   "end": 2.043
+  },
+  {
+   "word": "name?",
+   "start": 2.101,
+   "end": 2.694
+  }
+ ]
+}

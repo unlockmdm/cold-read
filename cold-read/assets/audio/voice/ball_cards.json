@@ -1,0 +1,41 @@
+{
+ "id": "ball_cards",
+ "text": "And now, the meaning of your cards.",
+ "words": [
+  {
+   "word": "And",
+   "start": 0.0,
+   "end": 0.197
+  },
+  {
+   "word": "now,",
+   "start": 0.313,
+   "end": 0.848
+  },
+  {
+   "word": "the",
+   "start": 0.94,
+   "end": 1.068
+  },
+  {
+   "word": "meaning",
+   "start": 1.184,
+   "end": 1.672
+  },
+  {
+   "word": "of",
+   "start": 1.788,
+   "end": 1.904
+  },
+  {
+   "word": "your",
+   "start": 1.985,
+   "end": 2.171
+  },
+  {
+   "word": "cards.",
+   "start": 2.252,
+   "end": 2.972
+  }
+ ]
+}

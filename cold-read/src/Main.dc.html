@@ -1,0 +1,2382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cold Read</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Italiana&display=swap');
+  :root{
+    --bg:#0f0d12;--ink:#f3ece4;--ink-dark:#141116;--muted:#9a948f;--body2:#c9c1b9;
+    --copper:#e39a6f;--lavender:#b6a6e6;
+    --hairline: rgba(243,236,228,.12);--hairline-14: rgba(243,236,228,.14);--hairline-16: rgba(243,236,228,.16);
+    --ease: cubic-bezier(.2,.7,.2,1);--ease-flip: cubic-bezier(.3,.7,.15,1);
+    --font-display: "Italiana", serif; --font-ui: system-ui, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{overflow-x:hidden}
+  body{margin:0;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  button{font-family:inherit}
+  a{color:var(--copper)} a:hover{color:var(--ink)}
+  @keyframes drift1{0%{transform:translate(-3%,2%) scale(1)}100%{transform:translate(4%,-3%) scale(1.1)}}
+  @keyframes drift2{0%{transform:translate(3%,-2%) scale(1.05)}100%{transform:translate(-4%,3%) scale(.94)}}
+  @keyframes scan{0%{top:-25%}100%{top:100%}}
+  @keyframes ring{0%{transform:scale(1);opacity:.6}100%{transform:scale(2);opacity:0}}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+  .station{min-height:100vh;position:relative;display:flex;background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-weight:300}
+  .progress{position:fixed;left:0;top:0;height:2px;z-index:5;background:linear-gradient(90deg,#b6a6e6,#e39a6f);transition:width .9s var(--ease)}
+  .column{flex:1;min-width:0;min-height:100vh;display:flex;flex-direction:column;position:relative;z-index:1}
+  .header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:22px 32px;position:relative;z-index:2}
+  .wordmark{font-family:var(--font-display);font-size:24px;letter-spacing:.06em;text-align:center;text-shadow:0 2px 16px rgba(0,0,0,.65)}
+  .back-btn{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid var(--hairline-14);background:#ffffff0a;backdrop-filter:blur(14px);color:var(--ink);cursor:pointer;transition:background .25s,transform .25s}
+  .back-btn:hover{background:#ffffff1a;transform:translate(-2px)}
+  .main{flex:1;display:flex;align-items:center;justify-content:center;padding:8px 32px 56px}
+  .inner{width:100%;max-width:1100px}
+  .stack{display:flex;flex-direction:column;align-items:center;text-align:center}
+  .eyebrow{font-size:13px;font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:var(--copper)}
+  .display{font-family:var(--font-display);font-weight:400}
+  .muted{color:var(--muted)}
+  .note{font-size:14px;color:var(--muted);line-height:1.6}
+  .btn{font-family:var(--font-ui);font-size:15px;border-radius:999px;cursor:pointer}
+  .btn-primary{display:inline-flex;align-items:center;gap:12px;font-weight:500;padding:17px 30px;border:none;background:var(--ink);color:var(--ink-dark);box-shadow:0 10px 50px #e39a6f47;transition:transform .25s,box-shadow .25s}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 60px #e39a6f73}
+  .btn-secondary{font-weight:400;padding:17px 24px;border:1px solid var(--hairline-16);background:transparent;color:var(--ink);transition:background .25s}
+  .btn-secondary:hover{background:#ffffff0f}
+  .btn-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+  .consent-grid{margin-top:44px;width:100%;max-width:820px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));column-gap:48px;text-align:left}
+  .consent-item{display:flex;flex-direction:column;gap:6px;padding:20px 0;border-top:1px solid var(--hairline)}
+  .segmented{margin-top:32px;display:flex;padding:4px;width:240px;border-radius:999px;border:1px solid var(--hairline-14);background:#ffffff08}
+  .segmented button{flex:1;font-weight:400;font-size:14px;padding:10px;border-radius:999px;border:none;cursor:pointer;background:transparent;color:var(--ink);transition:background .3s,color .3s}
+  .segmented button.active{background:var(--ink);color:var(--ink-dark)}
+  .mic-btn{position:relative;width:104px;height:104px;border-radius:50%;border:none;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#fbf6ef,#e3d5c4);color:var(--ink-dark);cursor:pointer;box-shadow:0 0 80px #e39a6f80;transition:transform .25s}
+  .mic-btn:hover{transform:scale(1.05)}
+  .mic-ring{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(227,154,111,.7);animation:ring 2.4s ease-out infinite;pointer-events:none}
+  .name-input{font-family:var(--font-display);font-size:56px;text-align:center;background:transparent;color:var(--ink);border:none;border-bottom:1px solid rgba(243,236,228,.25);padding:6px 0;outline:none;width:100%;max-width:480px}
+  .name-input::placeholder{color:#f3ece447}
+  .answer{border-radius:50%;cursor:pointer;background:transparent;border-style:solid;border-width:1px;transition:background .3s,transform .3s}
+  .answer:hover{transform:scale(1.08)}
+  .flip-inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 1.1s var(--ease-flip)}
+  .flip-slot{transition:opacity .8s ease,transform .9s var(--ease-flip)}
+  .flip-face{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;border-radius:14px}
+  .flip-rear{transform:rotateY(180deg)}
+  .card-face{background:linear-gradient(160deg,#f8f2e9,#e7dac8)}
+  .card-index{position:absolute;display:flex;flex-direction:column;align-items:center;line-height:1;gap:2px;font-weight:500}
+  .card-centre{position:absolute;left:50%;top:50%;width:58%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(176,100,62,.3);display:flex;align-items:center;justify-content:center}
+  .card-sheen{position:absolute;inset:0;opacity:.5;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.45) 46%,transparent 62%)}
+  .card-back{border-radius:14px;background:radial-gradient(circle at 50% 42%,#3b2c46,#1b1621 72%);border:1px solid rgba(227,154,111,.5);box-shadow:0 24px 60px #0000008c}
+  .card-back-rays{position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(227,154,111,.14) 0deg 1.5deg,transparent 1.5deg 12deg);-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 0 34%,transparent 35%);mask-image:radial-gradient(circle at 50% 50%,#000 0 34%,transparent 35%)}
+  .scan-frame{position:relative;border-radius:20px;background:#ffffff09;border:1px solid var(--hairline-14);display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .bracket{position:absolute;width:30px;height:30px;border:0 solid var(--copper)}
+  .scan-line{position:absolute;left:0;right:0;height:25%;background:linear-gradient(180deg,transparent,rgba(227,154,111,.2));border-bottom:1px solid rgba(240,178,143,.85);animation:scan 3.2s linear infinite}
+  .pulse-dot{display:block;width:7px;height:7px;border-radius:50%;background:var(--copper);box-shadow:0 0 10px var(--copper);animation:pulse 1.4s ease-in-out infinite}
+  .draw-stack{text-align:center}
+  .draw-carousel{position:relative;width:100%;height:420px;margin-top:30px}
+  .draw-card{position:absolute;left:50%;top:50%;width:280px;height:380px;margin:-190px 0 0 -140px;transition:transform .7s var(--ease),opacity .6s var(--ease)}
+  .draw-card-frame{position:relative;width:100%;height:100%;border-radius:20px;background:#ffffff09;border:1px solid var(--hairline-14);display:flex;align-items:center;justify-content:center;overflow:hidden;transition:background .5s ease,border-color .5s ease}
+  .draw-card-frame.draw-slot-done{background:radial-gradient(circle at 50% 38%,rgba(227,154,111,.18),#ffffff09 72%);border-color:rgba(227,154,111,.45)}
+  .draw-slot-check{color:var(--copper);font-size:26px;opacity:.9}
+  .reveal-grid{display:grid;grid-template-columns:minmax(140px,.9fr) minmax(0,2fr) 90px;gap:28px;align-items:center}
+  .track-dot{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;transition:left 1.3s var(--ease),opacity .6s}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .char-stage{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;cursor:pointer;z-index:0}
+  .char-layer{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 27%;pointer-events:none;user-select:none;-webkit-user-drag:none}
+  .char-body{position:absolute;inset:0}
+  .char-head{animation:charHeadBob 4.8s ease-in-out infinite;animation-delay:-1.1s;transform-origin:50% 55%}
+  .char-hair-l{animation:hairSwayL 6.4s ease-in-out infinite;animation-delay:-2.1s}
+  .char-hair-r{animation:hairSwayR 7.2s ease-in-out infinite;animation-delay:-3.4s}
+  .char-cloak{animation:charCloak 4.8s ease-in-out infinite;transform-origin:50% 80%}
+  .char-hand-a{animation:handFloatA 7.8s ease-in-out infinite;animation-delay:-1.8s}
+  .char-hand-b{animation:handFloatB 8.6s ease-in-out infinite;animation-delay:-4.5s}
+  .char-iris{mask-size:100% 100%;-webkit-mask-size:100% 100%;mask-repeat:no-repeat;-webkit-mask-repeat:no-repeat;mask-position:center;-webkit-mask-position:center}
+  .char-blink{animation:charBlink 4.6s ease-in-out infinite}
+  .char-note{position:absolute;left:0;right:0;bottom:40px;text-align:center;font-size:14px;color:var(--muted);line-height:1.6;text-shadow:0 2px 14px rgba(0,0,0,.7);margin:0}
+  .char-stars-row{position:absolute;inset:0;z-index:1;pointer-events:none}
+  .char-star{position:absolute;width:clamp(26px,4.4vw,58px);height:clamp(26px,4.4vw,58px);object-fit:contain;opacity:.27;transform:translate(-50%,-50%);transition:opacity .4s ease,width .35s ease,height .35s ease;filter:drop-shadow(0 0 6px rgba(0,0,0,.6))}
+  .char-star.is-done{opacity:1}
+  .char-star.is-current{opacity:1;width:clamp(40px,6.8vw,88px);height:clamp(40px,6.8vw,88px);animation:starPulse 1.6s ease-in-out infinite}
+  @keyframes starPulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.22)}}
+  .char-caption{position:absolute;left:50%;bottom:30vh;transform:translateX(-50%);width:fit-content;max-width:calc(100% - 64px);text-align:center;font-family:var(--font-display);font-weight:400;font-size:clamp(19px,2.4vw,26px);line-height:1.45;color:var(--ink);background:rgba(0,0,0,.28);padding:4px 14px;border-radius:8px;margin:0;transition:opacity .5s ease,width .15s ease}
+  .char-caption.is-typing::after{content:"";display:inline-block;width:2px;height:.9em;margin-left:2px;vertical-align:-.1em;background:var(--copper);animation:caretBlink .8s step-end infinite}
+  @keyframes caretBlink{0%,100%{opacity:1}50%{opacity:0}}
+  @keyframes wordIn{0%{opacity:0;filter:blur(10px);transform:translateY(10px)}100%{opacity:1;filter:blur(0);transform:none}}
+  .caption-word{display:inline-block;animation:wordIn .8s var(--ease) both}
+  @keyframes blockIn{0%{opacity:0;filter:blur(8px);transform:translateY(22px)}100%{opacity:1;filter:blur(0);transform:none}}
+  .fade-block{animation:blockIn .6s var(--ease) both}
+  @keyframes charCloak{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1.3vh) scale(1.012)}}
+  @keyframes charHeadBob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-.7vh) scale(1.006)}}
+  @keyframes hairSwayL{0%,100%{transform:translate(0,0)}33%{transform:translate(-.7vw,-.35vh)}66%{transform:translate(-1vw,.35vh)}}
+  @keyframes hairSwayR{0%,100%{transform:translate(0,0)}33%{transform:translate(.7vw,-.35vh)}66%{transform:translate(1vw,.35vh)}}
+  @keyframes handFloatA{0%,100%{transform:translateY(0)}50%{transform:translateY(-.8vh)}}
+  @keyframes handFloatB{0%,100%{transform:translateY(0)}50%{transform:translateY(-.7vh)}}
+  @keyframes charBlink{0%,91%,100%{opacity:0}93%,96%{opacity:1}}
+  @media (min-aspect-ratio: 2/1){
+    .char-layer{object-position:center 18%}
+  }
+  @keyframes talkFlap{0%,100%{opacity:0}50%{opacity:1}}
+  .welcome-scene{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;z-index:0}
+  .welcome-layer{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none;-webkit-user-drag:none}
+  .welcome-camera{position:absolute;inset:0;width:100%;height:100%;transform-origin:49% 38%;transition:transform 1.05s cubic-bezier(.3,.7,.15,1)}
+  .welcome-camera.is-zooming{transform:scale(6)}
+  .welcome-girl{transform-origin:49% 38%;animation:girlFloat 7s ease-in-out infinite}
+  .welcome-reveal{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .85s ease .2s}
+  .welcome-reveal.is-zooming{opacity:1}
+  .welcome-cloud-ul{transform-origin:15% 16%;animation:cloudDriftA 18s ease-in-out infinite}
+  .welcome-cloud-ur{animation:cloudDriftB 22s ease-in-out infinite;animation-delay:-6s}
+  .welcome-cloud-ml{transform-origin:18% 41%;animation:cloudDriftC 16s ease-in-out infinite;animation-delay:-11s}
+  .welcome-cloud-mr{animation:cloudDriftD 20s ease-in-out infinite;animation-delay:-4s}
+  .welcome-cloud-ll{transform-origin:29% 72%;animation:cloudDriftE 17s ease-in-out infinite;animation-delay:-9s}
+  .welcome-cloud-lr{animation:cloudDriftF 23s ease-in-out infinite;animation-delay:-14s}
+  @keyframes cloudDriftA{0%,100%{transform:translate(0,0) scale(1.22)}50%{transform:translate(3vw,-2.2vh) scale(1.34)}}
+  @keyframes cloudDriftB{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-3.4vw,2vh) scale(1.1)}}
+  @keyframes cloudDriftC{0%,100%{transform:translate(0,0) scale(1.2)}50%{transform:translate(2.6vw,2.8vh) scale(1.32)}}
+  @keyframes cloudDriftD{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-2.8vw,-2.4vh) scale(1.1)}}
+  @keyframes cloudDriftE{0%,100%{transform:translate(0,0) scale(1.22)}50%{transform:translate(3.8vw,1.6vh) scale(1.32)}}
+  @keyframes cloudDriftF{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-3.2vw,-1.8vh) scale(1.1)}}
+  @keyframes girlFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.1%)}}
+  .welcome-stack{position:relative;z-index:2;transition:opacity .3s ease,transform .3s ease}
+  .welcome-stack.is-zooming{opacity:0;transform:translateY(14px)}
+  .approach-stage{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;z-index:0;animation:approachFadeIn 1.1s ease both}
+  @keyframes approachFadeIn{0%{opacity:0;transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
+  /* The reading ball, grown and settled into place between her hands
+     once she's finished the "thank you" line — same resting spot the
+     old consent/name widget used to use, now a plain floating object
+     rather than a container for UI. Sized to dominate the frame, since
+     the next beat is the viewer pushing straight into it. */
+  .thanks-ball{position:absolute;left:50%;top:57%;width:clamp(300px,42vw,620px);aspect-ratio:1;border-radius:50%;object-fit:cover;animation:ballGrowIn 1.8s var(--ease) both,ballFloat 6.5s ease-in-out infinite 1.8s}
+  @keyframes ballGrowIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.1);filter:blur(10px)}65%{opacity:1;filter:blur(0)}100%{opacity:1;transform:translate(-50%,-50%) scale(1);filter:blur(0)}}
+  @keyframes ballFloat{0%,100%{transform:translate(-50%,-50%) translateY(0)}50%{transform:translate(-50%,-50%) translateY(-1.6%)}}
+  /* The push into the ball: a fixed, screen-level copy takes over from
+     the in-scene ball at the exact same size and position, then grows
+     past the edges of the frame while blurring, as if the viewer were
+     leaning in until it fills their vision. The screen swaps to the
+     archetype reading while this is at its most blurred and opaque, so
+     the cut itself is hidden inside the blur; the overlay then fades,
+     and the reading is already there underneath, arriving as if it had
+     been seen inside the ball the whole time. */
+  .ball-zoom-overlay{position:fixed;inset:0;z-index:60;pointer-events:none}
+  .ball-zoom-img{position:absolute;left:50%;top:57%;width:clamp(300px,42vw,620px);aspect-ratio:1;border-radius:50%;object-fit:cover;box-shadow:0 0 120px 40px rgba(0,0,0,.5);animation:ballZoomTravel 2.4s cubic-bezier(.4,0,.2,1) forwards}
+  @keyframes ballZoomTravel{
+    0%{transform:translate(-50%,-50%) scale(1);filter:blur(0);opacity:1}
+    55%{transform:translate(-50%,-50%) scale(9);filter:blur(14px);opacity:1}
+    72%{transform:translate(-50%,-50%) scale(12);filter:blur(20px);opacity:1}
+    100%{transform:translate(-50%,-50%) scale(15);filter:blur(28px);opacity:0}
+  }
+  /* "Who am I reading?" — rebuilt to live in the same full-bleed, dark,
+     large-serif language as the consent and questions screens, instead
+     of being boxed into a small circular widget. */
+  .name-scrim{position:absolute;left:0;right:0;bottom:0;height:50vh;background:linear-gradient(180deg,transparent,rgba(15,13,18,.78) 58%,rgba(15,13,18,.94));pointer-events:none}
+  /* The caption (her spoken line, growing word by word) and the capture
+     panel below it used to be two independently bottom-anchored elements —
+     fine at a tall aspect ratio, but on a shorter/wider viewport the two
+     fixed vh offsets land close enough that a full two-line caption
+     collides with the Voice/Text toggle. Stacking them as flex children of
+     one bottom-anchored wrapper guarantees a fixed gap between them no
+     matter how tall the caption gets or how short the viewport is. */
+  .name-stack{position:absolute;left:50%;bottom:7vh;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:26px;width:calc(100% - 64px);max-width:640px;z-index:1}
+  .name-stack .char-caption{position:static;left:auto;bottom:auto;transform:none;width:100%;max-width:none}
+  .name-capture{position:static;left:auto;bottom:auto;transform:none;width:100%;max-width:440px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;transition:opacity .4s ease}
+  .name-mic-hint{margin:14px 0 0;font-size:13px;color:var(--muted)}
+  .name-text-input{font-family:var(--font-display);font-size:clamp(30px,4.2vw,44px);text-align:center;background:transparent;color:var(--ink);border:none;border-bottom:1px solid var(--hairline-16);padding:8px 0;outline:none;width:100%;margin-top:28px}
+  .name-text-input::placeholder{color:var(--muted)}
+  @media (max-width:640px){
+    .name-stack{bottom:6vh;gap:20px}
+  }
+  .card-bg-layer{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:0}
+  .synthesis-bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;background:#120f16}
+  .synthesis-cloud{position:absolute;width:160vmax;height:90vmax;object-fit:contain;opacity:.85;filter:saturate(.9) brightness(.8)}
+  .synthesis-cloud-a{left:50%;top:46%;transform:translate(-50%,-50%) rotate(-18deg) scale(1.1);animation:synthesisDriftA 20s ease-in-out infinite}
+  .synthesis-cloud-b{left:48%;top:52%;transform:translate(-50%,-50%) rotate(162deg) scale(1.3);opacity:.6;animation:synthesisDriftB 26s ease-in-out infinite}
+  .synthesis-vignette{position:absolute;inset:0;background:radial-gradient(closest-side, transparent 38%, rgba(15,13,18,.55) 72%, rgba(15,13,18,.92)),linear-gradient(180deg,rgba(15,13,18,.5),transparent 20%,transparent 72%,rgba(15,13,18,.7))}
+  .synthesis-star{position:absolute;width:3px;height:3px;border-radius:50%;background:#f3ece4;box-shadow:0 0 7px 1.5px rgba(243,236,228,.75);opacity:.2;animation:starTwinkle 4.5s ease-in-out infinite}
+  .synthesis-star.lg{width:4px;height:4px;box-shadow:0 0 10px 2px rgba(243,236,228,.8)}
+  @keyframes starTwinkle{
+    0%,100%{opacity:.12;transform:scale(1)}
+    50%{opacity:.85;transform:scale(1.5)}
+  }
+  @keyframes synthesisDriftA{
+    0%,100%{transform:translate(-50%,-50%) rotate(-18deg) scale(1.1)}
+    50%{transform:translate(calc(-50% + 9vw),calc(-50% - 6.5vh)) rotate(-4deg) scale(1.3)}
+  }
+  @keyframes synthesisDriftB{
+    0%,100%{transform:translate(-50%,-50%) rotate(162deg) scale(1.3)}
+    50%{transform:translate(calc(-50% - 10vw),calc(-50% + 7.5vh)) rotate(174deg) scale(1.46)}
+  }
+  .synthesis-stage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:58vh;text-align:center}
+  .synthesis-lead{position:relative;z-index:2;margin:0 0 -18px;font-family:var(--font-display);font-size:clamp(17px,2vw,22px);letter-spacing:.04em;color:var(--body2);text-shadow:0 2px 16px rgba(0,0,0,.7)}
+  .oracle-glow{position:absolute;left:50%;top:50%;width:170%;height:170%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side, rgba(227,210,245,.5), rgba(182,166,230,.22) 50%, transparent 74%);filter:blur(22px);pointer-events:none;z-index:1;animation:oracleGlowPulse 5.5s ease-in-out infinite}
+  @keyframes oracleGlowPulse{
+    0%,100%{opacity:.7;transform:translate(-50%,-50%) scale(1)}
+    50%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}
+  }
+  .synthesis-ball-wrap{position:relative;width:clamp(310px,43vw,620px);aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+  .synthesis-ball{position:absolute;inset:0;z-index:2;width:100%;height:100%;border-radius:50%;object-fit:cover;animation:synthesisBallIn 1.7s var(--ease) both,synthesisFloat 6.5s ease-in-out infinite 1.7s}
+  .oracle-rim{position:absolute;inset:0;z-index:3;border-radius:50%;pointer-events:none;box-shadow:0 0 0 1px rgba(243,236,228,.22) inset,0 0 2px 1px rgba(255,255,255,.3) inset;animation:synthesisFloat 6.5s ease-in-out infinite 1.7s}
+  .oracle-shimmer{position:absolute;inset:0;z-index:3;border-radius:50%;overflow:hidden;pointer-events:none;mix-blend-mode:screen;opacity:.3;animation:synthesisFloat 6.5s ease-in-out infinite 1.7s}
+  .oracle-shimmer::before{content:"";position:absolute;top:-40%;left:-80%;width:30%;height:180%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);animation:shimmerSweep 7s ease-in-out infinite 1.2s}
+  @keyframes shimmerSweep{
+    0%,12%{transform:translateX(0) rotate(0)}
+    55%,100%{transform:translateX(280%) rotate(0)}
+  }
+  /* The winning archetype's name, set huge and bent around the ball's own
+     circumference rather than sitting flat over it — like it's lettered
+     around the surface of a (slightly larger, invisible) sphere — and kept
+     slowly spinning around the ball for as long as this screen is up. The
+     actual name also lives in a plain, sr-only heading right after it:
+     the ring repeats the name decoratively (readable at a glance, not
+     meant to be read start-to-finish mid-spin), so the real semantic text
+     still exists for anyone not just looking at it. */
+  /* Centered with plain offsets (-36% on each side covers the 72% of
+     extra width/height over the ball-wrap's own box) rather than the usual
+     left:50%;top:50%;transform:translate(-50%,-50%) trick — this element
+     also carries the shared "fade-block" class, whose own entrance
+     animation drives the transform property, which would otherwise
+     fight with and override a static translate() set here. */
+  /* A true 3D ring, not a flat circle spinning in the page's plane: the
+     wrap establishes the vanishing point (perspective), the ring itself
+     spins around the Y axis, and each letter sits on that ring via
+     rotateY (its position around the circle) + translateZ (the radius) —
+     the same carousel-horse math a sphere's equator text needs. Because
+     it's a real 3D rotation, the far side naturally swings behind the
+     ball and the near side swings in front, instead of the letters
+     sliding across the ball's surface like a flat decal. */
+  .orbit-wrap{position:absolute;left:-36%;top:-36%;width:172%;height:172%;z-index:4;pointer-events:none;perspective:clamp(650px,55vw,1100px);perspective-origin:50% 50%}
+  .orbit-ring{position:absolute;inset:0;transform-style:preserve-3d;animation:orbitSpin3d 26s linear infinite}
+  @keyframes orbitSpin3d{from{transform:rotateY(0deg)}to{transform:rotateY(360deg)}}
+  .orbit-char{position:absolute;left:50%;top:50%;font-family:var(--font-display);font-size:clamp(26px,4.6vw,42px);letter-spacing:.02em;color:#faf3ea;white-space:nowrap;backface-visibility:hidden;filter:drop-shadow(0 2px 10px rgba(0,0,0,.9)) drop-shadow(0 0 26px rgba(227,154,111,.5))}
+  /* The static reveal caption anchored to the ball's own center — left/
+     right insets instead of a centering transform, same reason as
+     .orbit-wrap above: fade-block already animates transform for the
+     entrance, and a second transform on the same property would fight it. */
+  .orbit-caption{position:absolute;left:15%;right:15%;top:60%;z-index:5;text-align:center;font-family:var(--font-ui);font-size:clamp(12.5px,1.35vw,15px);letter-spacing:.035em;line-height:1.55;color:rgba(250,243,234,.88);text-shadow:0 2px 10px rgba(0,0,0,.85);pointer-events:none}
+
+  /* ===== The fortune scene =====
+     One continuous sequence on one screen, timed entirely in CSS so it
+     plays the same way every time the screen mounts: her hands slide in
+     from either side, three "taking in…" phrases orbit the ball one at a
+     time, a short silence, then the fortune and then the advice appear on
+     the ball itself. Each timed piece uses two animations — an entrance
+     that fills both ways (hidden before its delay) and an exit that only
+     fills forwards (so it can't make the piece visible early). The
+     fortune/advice delays are computed per reading from word count. */
+  .fortune-hand{position:fixed;bottom:-14vh;width:min(44vw,620px);z-index:1;pointer-events:none;filter:drop-shadow(0 20px 40px rgba(0,0,0,.5))}
+  .fortune-hand-left{left:7vw;animation:fHandInLeft 1.6s var(--ease) .2s both,fHandSwayL 7.5s ease-in-out 1.8s infinite}
+  .fortune-hand-right{right:7vw;animation:fHandInRight 1.6s var(--ease) .2s both,fHandSwayR 8.2s ease-in-out 1.8s infinite}
+  @keyframes fHandInLeft{from{transform:translateX(-110%) scaleY(-1) rotate(8deg);opacity:0}to{transform:translateX(0) scaleY(-1) rotate(0deg);opacity:1}}
+  @keyframes fHandInRight{from{transform:translateX(110%) scaleY(-1) rotate(-8deg);opacity:0}to{transform:translateX(0) scaleY(-1) rotate(0deg);opacity:1}}
+  @keyframes fHandSwayL{0%,100%{transform:translateX(0) scaleY(-1) rotate(0deg)}50%{transform:translateX(.6vw) scaleY(-1) rotate(1.2deg)}}
+  @keyframes fHandSwayR{0%,100%{transform:translateX(0) scaleY(-1) rotate(0deg)}50%{transform:translateX(-.6vw) scaleY(-1) rotate(-1.2deg)}}
+  .fortune-stage{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:72vh;text-align:center}
+  .fortune-stage .synthesis-ball-wrap{width:clamp(320px,46vw,640px)}
+  .fortune-phase{position:absolute;opacity:0}
+  .fortune-phase-orbit{left:-36%;top:-41%;width:172%;height:172%;z-index:4;pointer-events:none;perspective:clamp(650px,55vw,1100px);perspective-origin:50% 50%}
+  @keyframes phaseIn{from{opacity:0;filter:blur(6px)}to{opacity:1;filter:blur(0)}}
+  @keyframes phaseOut{from{opacity:1;filter:blur(0)}to{opacity:0;filter:blur(6px)}}
+  .fortune-text{left:14%;right:14%;top:50%;margin-top:0;z-index:5;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;height:0;overflow:visible}
+  .fortune-text-label{font-family:var(--font-ui);font-size:clamp(10.5px,1vw,12px);letter-spacing:.22em;text-transform:uppercase;color:rgba(250,243,234,.72);text-shadow:0 2px 10px rgba(0,0,0,.9);margin-bottom:12px}
+  .fortune-text-body{margin:0;font-family:var(--font-display);font-size:clamp(16px,1.75vw,23px);line-height:1.42;color:#faf3ea;text-shadow:0 2px 12px rgba(0,0,0,.95),0 0 28px rgba(0,0,0,.6);text-wrap:balance}
+  .fortune-text-body.advice{font-size:clamp(19px,2.15vw,28px)}
+  /* Orbit direction for the fortune scene only: same ring, spun the
+     other way round. */
+  .fortune-phase-orbit .orbit-ring{animation-direction:reverse}
+  /* The ball art isn't centred in its image: the sphere's middle sits
+     at about 45% of the image height (it spans roughly 5%-85%), so the
+     orbit, the pictures, and the fortune/advice text are all anchored
+     to 45% rather than the wrapper's 50%. */
+  /* Picture for each "taking in" step, sitting in the middle of the ball.
+     Enters and leaves the same way the questionnaire captions do: a soft
+     rise out of a blur, then back into blur on the way out. Positioned
+     with insets (not a transform) so the keyframes can own transform. */
+  .fortune-icon{position:absolute;inset:22% 27% 32%;width:46%;height:46%;object-fit:contain;z-index:3;opacity:0;pointer-events:none;filter:drop-shadow(0 6px 22px rgba(0,0,0,.55))}
+  .fortune-icon.eye{inset:29% 22% 39%;width:56%;height:32%}
+  @keyframes iconIn{0%{opacity:0;filter:blur(10px) drop-shadow(0 6px 22px rgba(0,0,0,.55));transform:translateY(14px)}100%{opacity:.5;filter:blur(0) drop-shadow(0 6px 22px rgba(0,0,0,.55));transform:none}}
+  @keyframes iconOut{0%{opacity:.5;filter:blur(0) drop-shadow(0 6px 22px rgba(0,0,0,.55));transform:none}100%{opacity:0;filter:blur(10px) drop-shadow(0 6px 22px rgba(0,0,0,.55));transform:translateY(-10px)}}
+  /* Word-by-word reveal for the fortune and advice: the questionnaire
+     captions' rise-out-of-blur (wordIn), slowed a touch and given a faint
+     warm glow as each word lands, with no caption box behind it. */
+  .fortune-word{display:inline-block;animation:fortuneWordIn 1.1s var(--ease) both}
+  @keyframes fortuneWordIn{
+    0%{opacity:0;filter:blur(10px);transform:translateY(10px);text-shadow:0 0 22px rgba(255,214,170,.9),0 2px 12px rgba(0,0,0,.95)}
+    60%{opacity:1;filter:blur(0)}
+    100%{opacity:1;filter:blur(0);transform:none;text-shadow:0 2px 12px rgba(0,0,0,.95),0 0 28px rgba(0,0,0,.6)}
+  }
+  /* The ball on the fortune screen turns slowly clockwise while it floats.
+     Uses the standalone rotate property so it stacks with the float's
+     transform instead of replacing it, and pivots on the sphere's own
+     centre (it sits a little left of and above the image's centre). */
+  .fortune-stage .synthesis-ball{transform-origin:48.8% 45.2%;animation:synthesisBallIn 1.7s var(--ease) both,synthesisFloat 6.5s ease-in-out infinite 1.7s,ballSpinCw 90s linear infinite}
+  @keyframes ballSpinCw{from{rotate:0deg}to{rotate:360deg}}
+  @media (prefers-reduced-motion: reduce){.fortune-stage .synthesis-ball{animation:synthesisBallIn 1.7s var(--ease) both}.fortune-word{animation-duration:.01s}}
+  .fortune-next{margin-top:30px;opacity:0;visibility:hidden}
+  @keyframes btnReveal{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
+  @media (prefers-reduced-motion: reduce){
+    .fortune-hand-left,.fortune-hand-right{animation:fHandInLeft .01s both}
+    .fortune-hand-right{animation-name:fHandInRight}
+  }
+  @keyframes synthesisBallIn{
+    0%{opacity:0;transform:scale(.5);filter:blur(18px)}
+    62%{opacity:1;filter:blur(2px)}
+    100%{opacity:1;transform:scale(1);filter:blur(0)}
+  }
+  @keyframes synthesisFloat{
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-1.6%)}
+  }
+  /* A smaller echo of the same ball carries the fortune and advice
+     screens, so the three readings feel like one continuous sitting
+     with her rather than three separate pages. */
+  .oracle-ball-mini-wrap{position:relative;width:clamp(96px,11vw,148px);aspect-ratio:1;margin:0 auto 30px}
+  .oracle-ball-mini{position:absolute;inset:0;z-index:2;width:100%;height:100%;border-radius:50%;object-fit:cover;box-shadow:0 8px 36px -6px rgba(0,0,0,.6),0 18px 50px -16px rgba(0,0,0,.45);animation:synthesisBallIn 1.3s var(--ease) both,synthesisFloat 6s ease-in-out infinite 1.3s}
+  .draw-hands{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+  .draw-glow{position:absolute;top:-20%;left:50%;width:120vmax;height:120vmax;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side, rgba(227,154,111,.26), rgba(160,70,92,.12) 42%, transparent 70%);filter:blur(42px);opacity:0;animation:candleFlicker 2.4s var(--ease) .05s both}
+  .draw-hand{position:absolute;top:-36px;left:50%;width:min(40vw,420px);opacity:1;filter:drop-shadow(0 20px 40px rgba(0,0,0,.5))}
+  /* She's already holding them there, close together at centre, the
+     instant this screen mounts — nothing fades or drops in. Both
+     hands then part ways to their corners on the same clock, at the
+     same slow, even pace, so the motion reads as one gesture rather
+     than two separate ones. */
+  .draw-hand-left{animation:handOutLeft 2.6s var(--ease) .25s both}
+  .draw-hand-right{animation:handOutRight 2.6s var(--ease) .25s both}
+  @keyframes handOutLeft{
+    0%{transform:translate(calc(-50% - 19vw),0) rotate(-5deg)}
+    100%{transform:translate(calc(-50% - 35vw),0) rotate(0deg)}
+  }
+  @keyframes handOutRight{
+    0%{transform:translate(calc(-50% + 19vw),0) rotate(5deg)}
+    100%{transform:translate(calc(-50% + 35vw),0) rotate(0deg)}
+  }
+  @keyframes candleFlicker{
+    0%{opacity:0}
+    9%{opacity:.5}
+    15%{opacity:.2}
+    24%{opacity:.58}
+    33%{opacity:.28}
+    44%{opacity:.48}
+    58%{opacity:.3}
+    74%{opacity:.4}
+    100%{opacity:.34}
+  }
+  .wipe-overlay{position:fixed;inset:0;z-index:50;overflow:hidden;pointer-events:none}
+  .wipe-group{position:absolute;left:50%;top:50%;width:0;height:0;animation:wipeTravel 1.2s linear forwards}
+  .wipe-cloud{position:absolute;width:195vmax;height:109.7vmax;object-fit:contain}
+  .wipe-cloud-a{transform:translate(-50%,-50%) rotate(-36deg)}
+  .wipe-cloud-b{transform:translate(calc(-50% + 62vmax),calc(-50% - 44vmax)) rotate(-36deg)}
+  .wipe-cloud-c{transform:translate(calc(-50% - 62vmax),calc(-50% + 44vmax)) rotate(-36deg)}
+  @keyframes wipeTravel{
+    0%{transform:translate(80vmax,80vmax)}
+    100%{transform:translate(-80vmax,-80vmax)}
+  }
+  /* The one curtain-specific transition, reserved for the single moment the
+     experience is actually named after: advice -> "Behind the curtain".
+     Two panels (the right one is the same painting mirrored, so the two
+     halves read as one symmetrical set of drapes) slide in from the wings.
+     Each panel is 70% of the viewport, anchored flush to its own outer
+     edge, so together they overlap by 40% at center — a big enough margin
+     that no gap can open at any viewport size. The overlay and panels also
+     bleed 4px past every true edge (negative inset / oversized dimensions),
+     so there is no literal screen-edge seam from sub-pixel rounding or a
+     mobile browser's dynamic viewport height either. They hold fully closed
+     for a clearly readable beat while the screen swaps underneath, then
+     part back out. object-position is centered on both sides so the two
+     panels crop the same way and read as one true mirrored pair, and a
+     seam shadow fades in only while they're closed, selling the two
+     "pieces of fabric" meeting rather than a gap of daylight between them. */
+  .curtain-wipe-overlay{position:fixed;top:-4px;left:-4px;right:-4px;bottom:-4px;z-index:55;overflow:hidden;pointer-events:none}
+  .curtain-panel{position:absolute;top:-4px;height:calc(100% + 8px);width:70%;object-fit:cover;object-position:center center}
+  .curtain-panel-left{left:-4px;filter:drop-shadow(14px 0 30px rgba(0,0,0,.6));animation:curtainLeftSweep 1.8s cubic-bezier(.45,0,.2,1) forwards}
+  .curtain-panel-right{right:-4px;filter:drop-shadow(-14px 0 30px rgba(0,0,0,.6));animation:curtainRightSweep 1.8s cubic-bezier(.45,0,.2,1) forwards}
+  .curtain-seam{position:absolute;top:-4px;left:50%;height:calc(100% + 8px);width:160px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,rgba(0,0,0,.6) 50%,transparent);opacity:0;animation:curtainSeamShow 1.8s cubic-bezier(.45,0,.2,1) forwards}
+  @keyframes curtainLeftSweep{
+    0%{transform:translateX(-100%)}
+    36%,62%{transform:translateX(0)}
+    100%{transform:translateX(-100%)}
+  }
+  @keyframes curtainRightSweep{
+    0%{transform:translateX(100%) scaleX(-1)}
+    36%,62%{transform:translateX(0) scaleX(-1)}
+    100%{transform:translateX(100%) scaleX(-1)}
+  }
+  @keyframes curtainSeamShow{
+    0%,30%{opacity:0}
+    36%,62%{opacity:1}
+    68%,100%{opacity:0}
+  }
+  .quiz-choices{position:absolute;left:50%;bottom:9vh;transform:translateX(-50%);width:calc(100% - 64px);max-width:540px;display:flex;flex-direction:column;align-items:center;gap:9px;transition:opacity .4s ease}
+  .quiz-choice{font-family:var(--font-ui);background:none;border:none;padding:4px 10px;font-size:14.5px;line-height:1.4;color:var(--body2);cursor:pointer;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.7);transition:color .2s ease,transform .2s ease}
+  .quiz-choice:hover{color:var(--ink);transform:translateY(-1px)}
+  .quiz-tag{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-shadow:0 2px 14px rgba(0,0,0,.7);margin:0}
+  /* Shared "Low—High" comparison-track look, used by both the quiz-score
+     rows (one dot: where this type scored) and the behavioural-observation
+     rows (two dots: what the quiz-winning type's self-image claims vs. what
+     the camera/mic actually picked up). */
+  .cmp-legend{display:flex;align-items:center;justify-content:space-between;width:100%;margin-bottom:6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .cmp-legend-mid{display:flex;align-items:center;gap:20px;text-transform:none;letter-spacing:0;font-size:12.5px}
+  .cmp-legend-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+  .cmp-legend-dot.said{background:var(--bg);border:1.5px solid var(--ink)}
+  .cmp-legend-dot.saw{background:var(--copper)}
+  .cmp-row{display:grid;grid-template-columns:160px 1fr 86px;align-items:center;gap:20px;padding:15px 0;border-top:1px solid var(--hairline)}
+  .cmp-row:first-of-type{border-top:none}
+  .cmp-label .name{font-family:var(--font-display);font-size:17px}
+  .cmp-label .sub{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
+  .cmp-track{position:relative;height:2px;background:var(--hairline-16)}
+  .cmp-tick{position:absolute;top:-3px;width:1px;height:8px;background:var(--hairline-16);transform:translateX(-50%)}
+  .cmp-link{position:absolute;top:50%;height:2px;transform:translateY(-50%);background:var(--copper);opacity:.3}
+  .cmp-dot{position:absolute;top:50%;width:13px;height:13px;border-radius:50%;transform:translate(-50%,-50%)}
+  .cmp-dot.said{background:var(--bg);border:2px solid var(--ink)}
+  .cmp-dot.saw{background:var(--copper);box-shadow:0 0 9px rgba(227,154,111,.55)}
+  .cmp-verdict{text-align:right;font-size:13.5px;font-weight:500}
+  .cmp-verdict.agree{color:#8fbda3}
+  .cmp-verdict.disagree{color:var(--copper)}
+  .cmp-verdict.unknown{color:var(--muted);font-weight:400}
+  /* ===== Personality quiz score reveal =====
+     Five orbs in a row, bottom-aligned, each sized by its archetype's
+     score so the winner reads at a glance. The winner is the only lit
+     orb; the rest are dark glass. */
+  .arch-row{display:flex;justify-content:center;align-items:flex-end;gap:clamp(16px,2.6vw,44px);margin-top:clamp(28px,6vh,64px)}
+  .arch-col{display:flex;flex-direction:column;align-items:center;min-width:clamp(96px,9vw,130px)}
+  .arch-orb-box{height:120px;display:flex;align-items:flex-end;justify-content:center}
+  .arch-orb{border-radius:50%;background:rgba(243,236,228,.04);border:1px solid rgba(243,236,228,.16);transform-origin:50% 100%;animation:archOrbIn 1s var(--ease) both}
+  .arch-orb.win{border-color:rgba(243,236,228,.35);background:radial-gradient(circle at 52% 74%, #f2b07f 0%, #de7f72 30%, #a8577f 62%, #5b3f8c 100%);box-shadow:0 0 34px rgba(227,154,111,.55),0 0 90px rgba(227,154,111,.25)}
+  @keyframes archOrbIn{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+  .arch-name{margin-top:14px;font-family:var(--font-display);font-size:clamp(18px,1.8vw,26px);line-height:1.15;white-space:nowrap;text-align:center;color:var(--muted)}
+  .arch-col.win .arch-name{color:var(--ink)}
+  .arch-score{margin-top:10px;font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .arch-col.win .arch-score{color:var(--body2)}
+  @media (max-width:760px){.arch-row{flex-wrap:wrap}.arch-orb-box{height:96px}}
+  /* ===== Behavioural observation reveal =====
+     "What I noticed, so the fortune used…": one row per PRD category,
+     observed level on a 3-step scale (the score is 1-3, so no finer
+     track), then the wording effect from the PRD's section 6.4 table.
+     Sized to fit one screen with no scrolling: compact rows, and the
+     whole block is capped by viewport height on short screens. */
+  .obs{width:100%;max-width:760px;text-align:left}
+  .obs-weight-labels{display:flex;justify-content:space-between;font-size:12.5px;color:var(--body2);margin-bottom:6px}
+  .obs-weight-labels b{font-weight:500;color:var(--ink)}
+  .obs-weight{display:flex;gap:3px;height:8px}
+  .obs-weight span{border-radius:999px}
+  .obs-weight-note{margin:7px 0 0;font-size:12.5px;line-height:1.5;color:var(--muted)}
+  .obs-head,.obs-row{display:grid;grid-template-columns:150px 228px 18px minmax(0,1fr);align-items:center;column-gap:14px}
+  .obs-head{margin-top:clamp(14px,2.6vh,24px);padding-bottom:6px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .obs-head .obs-scale{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+  .obs-row{padding:clamp(6px,1.15vh,10px) 0;border-top:1px solid var(--hairline)}
+  .obs-name{font-family:var(--font-display);font-size:17px;color:var(--ink)}
+  .obs-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+  .obs-seg span{height:24px;border-radius:6px;background:rgba(243,236,228,.06);display:flex;align-items:center;justify-content:center;font-size:11.5px;color:var(--ink-dark);white-space:nowrap;overflow:hidden}
+  .obs-seg span.on{background:var(--copper);font-weight:500}
+  .obs-arrow{color:var(--muted);font-size:14px;text-align:center}
+  .obs-effect{font-size:14px;color:var(--body2)}
+  .obs-tag{display:inline-block;margin-left:8px;padding:2px 7px;border-radius:999px;border:1px solid rgba(227,154,111,.5);font-size:11px;color:var(--copper);white-space:nowrap;vertical-align:1px}
+  .obs-row.used .obs-effect{color:var(--ink)}
+  .obs-row.off .obs-name,.obs-row.off .obs-effect{color:var(--muted)}
+  .obs-foot{margin:clamp(12px,2.2vh,20px) 0 0;font-size:12.5px;line-height:1.5;color:var(--muted);text-align:center}
+  @media (max-width:760px){
+    .obs-head,.obs-row{grid-template-columns:110px 1fr;row-gap:6px}
+    .obs-head .obs-arrow,.obs-head .obs-effect-h,.obs-row .obs-arrow{display:none}
+    .obs-row .obs-effect{grid-column:2}
+  }
+  @media (max-width: 640px){
+    .header{padding:16px}
+    .main{padding:8px 16px 56px}
+    .reveal-grid{grid-template-columns:1fr;gap:10px}
+    .quiz-choices{bottom:7vh}
+  }
+</style>
+</helmet>
+
+<div class="station">
+  <div class="progress" style="width: {{progressPct}}%"></div>
+
+  <!-- DEV TOOLS — temporary, remove before shipping -->
+  <div style="position:fixed;right:10px;bottom:10px;z-index:9999;display:flex;gap:6px;align-items:center;background:#000000cc;border:1px solid #e39a6f;border-radius:8px;padding:6px 8px;font-family:var(--font-ui);font-size:11px;color:#f3ece4">
+    <span style="color:#e39a6f;font-weight:600;letter-spacing:.05em">DEV</span>
+    <select onChange="{{devJump}}" style="background:#1b1621;color:#f3ece4;border:1px solid #e39a6f88;border-radius:4px;font-size:11px;padding:2px 4px">
+      <sc-for list="{{devScreens}}" as="opt" hint-placeholder-count="12">
+        <option value="{{opt.value}}">{{opt.label}}</option>
+      </sc-for>
+    </select>
+    <button onClick="{{devSkipNext}}" style="background:#e39a6f;color:#1b1621;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:600;cursor:pointer">Skip ⏭</button>
+  </div>
+  <!-- /DEV TOOLS -->
+
+  <sc-if value="{{!isCardFlow}}" hint-placeholder-val="{{true}}">
+    <div style="position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0">
+      <div style="position:absolute;left:50%;bottom:-25%;width:78vmax;height:78vmax;margin-left:-39vmax;border-radius:50%;background:radial-gradient(closest-side, rgba(214,108,62,.5), rgba(160,70,92,.24) 48%, rgba(80,50,110,.09) 68%, transparent 76%);filter:blur(30px);animation:drift1 28s ease-in-out infinite alternate"></div>
+      <div style="position:absolute;left:-10%;top:-15%;width:46vmax;height:46vmax;border-radius:50%;background:radial-gradient(closest-side, rgba(182,166,230,.22), transparent 70%);filter:blur(30px);animation:drift2 32s ease-in-out infinite alternate"></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{showCardTableBg}}" hint-placeholder-val="{{false}}">
+    <img class="card-bg-layer" src="/_blob/79b714cc06f999c2b97b010a42f7a5a5" alt="" aria-hidden="true" />
+  </sc-if>
+
+  <!-- The personality reveal, the fortune, and the advice all trade the
+       card table for the same slow, drifting storm of cloud, carrying
+       the same mysterious atmosphere as the cloud-wipe transition, but
+       gentle and continuous instead of a hard wipe. One backdrop for
+       all three readings, so they read as one chapter. -->
+  <sc-if value="{{isOracleBg}}" hint-placeholder-val="{{false}}">
+    <div class="synthesis-bg" aria-hidden="true">
+      <img class="synthesis-cloud synthesis-cloud-a" src="/_blob/4540501b8d906ca113c464a0a712c8f4" alt="" />
+      <img class="synthesis-cloud synthesis-cloud-b" src="/_blob/4540501b8d906ca113c464a0a712c8f4" alt="" />
+      <div class="synthesis-vignette"></div>
+      <span class="synthesis-star" style="left:8%;top:16%;animation-delay:0s"></span>
+      <span class="synthesis-star lg" style="left:17%;top:62%;animation-delay:.6s"></span>
+      <span class="synthesis-star" style="left:14%;top:38%;animation-delay:1.8s"></span>
+      <span class="synthesis-star" style="left:26%;top:80%;animation-delay:2.6s"></span>
+      <span class="synthesis-star lg" style="left:88%;top:22%;animation-delay:.3s"></span>
+      <span class="synthesis-star" style="left:80%;top:12%;animation-delay:2.1s"></span>
+      <span class="synthesis-star" style="left:91%;top:48%;animation-delay:1.1s"></span>
+      <span class="synthesis-star lg" style="left:76%;top:72%;animation-delay:3.2s"></span>
+      <span class="synthesis-star" style="left:84%;top:86%;animation-delay:1.6s"></span>
+      <span class="synthesis-star" style="left:6%;top:88%;animation-delay:2.9s"></span>
+      <span class="synthesis-star" style="left:48%;top:8%;animation-delay:.9s"></span>
+      <span class="synthesis-star" style="left:55%;top:92%;animation-delay:2.3s"></span>
+    </div>
+  </sc-if>
+
+  <!-- The fortune teller's hands reach in from the top corners as the draw
+       screen opens, as if she's motioning toward where the cards go. Same
+       source image, mirrored for the right side. -->
+  <!-- The fortune scene: her hands slide in from either side and stay
+       there, cupped toward the ball, for the whole reading. Same hand art
+       as the draw screen, flipped so the fingers reach up. -->
+  <sc-if value="{{isFortune}}" hint-placeholder-val="{{false}}">
+    <div aria-hidden="true">
+      <img class="fortune-hand fortune-hand-left" src="/_blob/7938dc961171d386ce61885445ca383e" alt="" />
+      <img class="fortune-hand fortune-hand-right" src="/_blob/b6b48ae25c38bf7bc5dfea80430a337c" alt="" />
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isDraw}}" hint-placeholder-val="{{false}}">
+    <div class="draw-hands" aria-hidden="true">
+      <div class="draw-glow"></div>
+      <img class="draw-hand draw-hand-left" src="/_blob/7938dc961171d386ce61885445ca383e" alt="" />
+      <img class="draw-hand draw-hand-right" src="/_blob/b6b48ae25c38bf7bc5dfea80430a337c" alt="" />
+    </div>
+  </sc-if>
+
+  <!-- Single curtain-leaf artwork (one panel, cropped tight to its own
+       opaque bounds), mirrored for the right side via scaleX(-1). Using one
+       true panel instead of mirroring the full two-leaf reference image is
+       what actually fixes "doesn't meet in the middle" — the old asset was
+       already a complete two-leaf picture, so mirroring it on both sides
+       produced two overlapping full pictures instead of two true halves of
+       one curtain. Decoded once, off-screen, the moment the app loads so it
+       never has to decode for the first time mid-animation. -->
+  <img src="/_blob/51d1f45b5865f67c56c9fdc8191232ba" alt="" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;top:0;left:0" />
+
+  <sc-if value="{{curtainWiping}}" hint-placeholder-val="{{false}}">
+    <div class="curtain-wipe-overlay" aria-hidden="true">
+      <img class="curtain-panel curtain-panel-left" src="/_blob/51d1f45b5865f67c56c9fdc8191232ba" alt="" />
+      <img class="curtain-panel curtain-panel-right" src="/_blob/51d1f45b5865f67c56c9fdc8191232ba" alt="" />
+      <div class="curtain-seam"></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{wiping}}" hint-placeholder-val="{{false}}">
+    <div class="wipe-overlay" aria-hidden="true">
+      <div class="wipe-group">
+        <img class="wipe-cloud wipe-cloud-a" src="/_blob/4540501b8d906ca113c464a0a712c8f4" alt="" />
+        <img class="wipe-cloud wipe-cloud-b" src="/_blob/4540501b8d906ca113c464a0a712c8f4" alt="" />
+        <img class="wipe-cloud wipe-cloud-c" src="/_blob/4540501b8d906ca113c464a0a712c8f4" alt="" />
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- Fixed, screen-level ball used only for the push into the reading:
+       it takes over from the in-scene one at an identical size and
+       position, then grows past the frame while blurring. The screen
+       swap to the archetype reading happens underneath this, timed to
+       land while it's at its most opaque and blurred. -->
+  <sc-if value="{{ballZooming}}" hint-placeholder-val="{{false}}">
+    <div class="ball-zoom-overlay" aria-hidden="true">
+      <img class="ball-zoom-img" src="/_blob/b753c368abb1ff9ece4dcf35b11ea628" alt="" />
+    </div>
+  </sc-if>
+
+  <div class="column">
+    <header class="header">
+      <div>
+        <sc-if value="{{showBack}}" hint-placeholder-val="{{true}}">
+          <button class="back-btn" onClick="{{goBack}}" aria-label="Go back">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+        </sc-if>
+      </div>
+      <span class="wordmark">Cold Read</span>
+      <div style="justify-self:end">
+        <button class="back-btn" onClick="{{toggle_music}}" aria-label="{{musicLabel}}" title="{{musicLabel}}">
+          <sc-if value="{{musicOn}}" hint-placeholder-val="{{true}}">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+          </sc-if>
+          <sc-if value="{{!musicOn}}" hint-placeholder-val="{{false}}">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6"/><path d="M22 9l-5 6"/></svg>
+          </sc-if>
+        </button>
+      </div>
+    </header>
+
+    <main class="main">
+      <div class="inner">
+
+        <sc-if value="{{isWelcome}}" hint-placeholder-val="{{true}}">
+          <div class="welcome-scene" aria-hidden="true">
+            <div class="welcome-camera{{zoomCls}}">
+              <img class="welcome-layer welcome-sky" src="/_blob/ac60ca2c5d9f13096efb22d81c5b5e04" alt="" />
+              <img class="welcome-layer welcome-cloud welcome-cloud-ul" src="/_blob/fecb373029718019b59eba43f1115ec2" alt="" />
+              <img class="welcome-layer welcome-cloud welcome-cloud-ur" src="/_blob/b42d4309e9c42581a3c2d775da94aee3" alt="" />
+              <img class="welcome-layer welcome-cloud welcome-cloud-ml" src="/_blob/5753c9d9b8664933ae24e53163436a76" alt="" />
+              <img class="welcome-layer welcome-cloud welcome-cloud-mr" src="/_blob/5339ee1f50f9edb34ba632ec00000e50" alt="" />
+              <img class="welcome-layer welcome-girl" src="/_blob/dffb16a3924e2dd2879918d3c4e1a0dc" alt="" />
+              <img class="welcome-layer welcome-cloud welcome-cloud-ll" src="/_blob/6d3d5a7be6ac4547e9de5bfe6d31ea4a" alt="" />
+              <img class="welcome-layer welcome-cloud welcome-cloud-lr" src="/_blob/3b8c96d994bfd7624aaa89204fe6f566" alt="" />
+            </div>
+            <div class="welcome-reveal{{zoomCls}}">
+              <img class="char-layer" src="/_blob/69c67e0afd35cb59dc868bc37febf348" alt="" />
+              <img class="char-layer" src="/_blob/342950ef483403cdd60ba665827ec8f7" alt="" />
+              <div class="char-body">
+                <img class="char-layer char-hair-l" src="/_blob/777b55e110229913a90be9791397f316" alt="" />
+                <img class="char-layer char-hair-r" src="/_blob/3f1ca979800830cac779cbe7f8bba9c3" alt="" />
+                <img class="char-layer char-cloak" src="/_blob/82f7d3926617d8c9e07d54eeb22909f2" alt="" />
+                <img class="char-layer char-hand-a" src="/_blob/7b63d0c2eafa33758bfc62bd7ad3ecc3" alt="" />
+                <img class="char-layer char-hand-b" src="/_blob/464f4d0f1c08470709cd13847561e2d9" alt="" />
+                <img class="char-layer char-head" src="/_blob/8b0ca728a6c690c82e7439a9b172a3b9" alt="" />
+                <img class="char-layer" src="/_blob/cbc0ea3220c82b6f831127315316b48f" alt="" />
+                <img class="char-layer char-iris" src="/_blob/43ed15bb06d68078fe994326cbf2b956" alt="" style="mask-image:url('/_blob/cbc0ea3220c82b6f831127315316b48f');-webkit-mask-image:url('/_blob/cbc0ea3220c82b6f831127315316b48f')" />
+                <img class="char-layer" src="/_blob/d62980bfee8b647090d8653a8d461afc" alt="" />
+                <img class="char-layer" src="/_blob/6747efc7118ab316168854de3f6a0faf" alt="" />
+                <img class="char-layer char-blink" src="/_blob/6373d6d624173ff5c436e9b2e4695ea0" alt="" />
+              </div>
+              <img class="char-layer" src="/_blob/f0eb7b43d329b6b0b10ce7d26b333dce" alt="" />
+            </div>
+          </div>
+          <div class="stack welcome-stack{{zoomCls}}" style="margin-top:22vh">
+            <h1 class="display" style="margin:0;font-size:clamp(48px,6vw,84px);line-height:1">Come closer</h1>
+            <p class="muted" style="margin:20px 0 14px;font-size:17px">The cards have been waiting for you.</p>
+            <p class="note" style="max-width:460px;margin:0 0 28px;font-size:13.5px;line-height:1.7">Cartomancy is a form of fortune telling that uses a deck of cards, each suit, number and face carrying meaning tied to love, wealth, success and challenge. You'll draw a couple of cards, and I'll tell you what they mean.</p>
+            <button class="btn btn-primary" onClick="{{begin_reading}}">Begin your reading →</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{showOracleRig}}" hint-placeholder-val="{{false}}">
+          <div class="approach-stage" aria-hidden="true">
+            <img class="char-layer" src="/_blob/69c67e0afd35cb59dc868bc37febf348" alt="" />
+            <img class="char-layer" src="/_blob/342950ef483403cdd60ba665827ec8f7" alt="" />
+            <div class="char-body">
+              <img class="char-layer char-hair-l" src="/_blob/777b55e110229913a90be9791397f316" alt="" />
+              <img class="char-layer char-hair-r" src="/_blob/3f1ca979800830cac779cbe7f8bba9c3" alt="" />
+              <img class="char-layer char-cloak" src="/_blob/82f7d3926617d8c9e07d54eeb22909f2" alt="" />
+              <img class="char-layer char-hand-a" src="/_blob/7b63d0c2eafa33758bfc62bd7ad3ecc3" alt="" />
+              <img class="char-layer char-hand-b" src="/_blob/464f4d0f1c08470709cd13847561e2d9" alt="" />
+              <img class="char-layer char-head" src="/_blob/8b0ca728a6c690c82e7439a9b172a3b9" alt="" />
+              <img class="char-layer" src="/_blob/cbc0ea3220c82b6f831127315316b48f" alt="" />
+              <img class="char-layer char-iris" src="/_blob/43ed15bb06d68078fe994326cbf2b956" alt="" style="mask-image:url('/_blob/cbc0ea3220c82b6f831127315316b48f');-webkit-mask-image:url('/_blob/cbc0ea3220c82b6f831127315316b48f')" />
+              <img class="char-layer" src="/_blob/d62980bfee8b647090d8653a8d461afc" alt="" />
+              <img class="char-layer" src="/_blob/6747efc7118ab316168854de3f6a0faf" alt="" style="opacity:{{mouthRestOp}}" />
+              <img class="char-layer" src="/_blob/1ba22ec0f2250f56df781ea2e9ae4f65" alt="" style="opacity:{{mouthOpenOp}}" />
+              <img class="char-layer" src="/_blob/662445512d79c325cbcc2e066b5eb207" alt="" style="opacity:{{mouthTeethOp}}" />
+              <img class="char-layer char-blink" src="/_blob/6373d6d624173ff5c436e9b2e4695ea0" alt="" />
+            </div>
+            <img class="char-layer" src="/_blob/f0eb7b43d329b6b0b10ce7d26b333dce" alt="" />
+
+            <sc-if value="{{isConsent}}" hint-placeholder-val="{{false}}">
+              <p class="char-caption{{captionCursorCls}}" style="font-size:clamp(16px,1.9vw,21px);max-width:720px;bottom:32vh">
+                <sc-for list="{{consentWords}}" as="w" hint-placeholder-count="20">
+                  <span class="caption-word">{{w.text}}</span>
+                </sc-for>
+              </p>
+              <div class="quiz-choices" style="bottom:12vh;opacity:{{choicesOpacity}};pointer-events:{{choicesPointerEvents}}">
+                <button class="quiz-choice" onClick="{{go_name_with_sensors}}">Yes, you have my permission</button>
+                <button class="quiz-choice" onClick="{{go_name_without_sensors}}">No — continue without camera &amp; mic</button>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{isName}}" hint-placeholder-val="{{false}}">
+              <div class="name-scrim" aria-hidden="true"></div>
+              <div class="name-stack">
+                <p class="char-caption{{captionCursorCls}}">
+                  <sc-for list="{{nameWords}}" as="w" hint-placeholder-count="20">
+                    <span class="caption-word">{{w.text}}</span>
+                  </sc-for>
+                </p>
+                <div class="name-capture" style="opacity:{{choicesOpacity}};pointer-events:{{choicesPointerEvents}}">
+                  <label style="width:100%;display:flex;flex-direction:column;align-items:center">
+                    <span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Your name</span>
+                    <input class="name-text-input" placeholder="Your name" value="{{nameValue}}" onInput="{{setName}}" />
+                  </label>
+                  <p class="name-mic-hint">Type or say your name now.</p>
+                  <button class="btn btn-primary" style="margin-top:30px" onClick="{{go_questions}}">Continue →</button>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{isThanks}}" hint-placeholder-val="{{false}}">
+              <p class="char-caption{{captionCursorCls}}" style="max-width:640px;bottom:40vh">
+                <sc-for list="{{thanksWords}}" as="w" hint-placeholder-count="20">
+                  <span class="caption-word">{{w.text}}</span>
+                </sc-for>
+              </p>
+              <sc-if value="{{ballVisible}}" hint-placeholder-val="{{false}}">
+                <img class="thanks-ball" src="/_blob/b753c368abb1ff9ece4dcf35b11ea628" alt="" aria-hidden="true" />
+              </sc-if>
+            </sc-if>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{isQuestions}}" hint-placeholder-val="{{false}}">
+          <div class="char-stage" aria-hidden="true">
+            <span class="sr-only">Question {{qPos}} of 8</span>
+            <img class="char-layer" src="/_blob/69c67e0afd35cb59dc868bc37febf348" alt="" />
+            <img class="char-layer" src="/_blob/342950ef483403cdd60ba665827ec8f7" alt="" />
+            <div class="char-body">
+              <img class="char-layer char-hair-l" src="/_blob/777b55e110229913a90be9791397f316" alt="" />
+              <img class="char-layer char-hair-r" src="/_blob/3f1ca979800830cac779cbe7f8bba9c3" alt="" />
+              <img class="char-layer char-cloak" src="/_blob/82f7d3926617d8c9e07d54eeb22909f2" alt="" />
+              <img class="char-layer char-hand-a" src="/_blob/7b63d0c2eafa33758bfc62bd7ad3ecc3" alt="" />
+              <img class="char-layer char-hand-b" src="/_blob/464f4d0f1c08470709cd13847561e2d9" alt="" />
+              <img class="char-layer char-head" src="/_blob/8b0ca728a6c690c82e7439a9b172a3b9" alt="" />
+              <img class="char-layer" src="/_blob/cbc0ea3220c82b6f831127315316b48f" alt="" />
+              <img class="char-layer char-iris" src="/_blob/43ed15bb06d68078fe994326cbf2b956" alt="" style="mask-image:url('/_blob/cbc0ea3220c82b6f831127315316b48f');-webkit-mask-image:url('/_blob/cbc0ea3220c82b6f831127315316b48f')" />
+              <img class="char-layer" src="/_blob/d62980bfee8b647090d8653a8d461afc" alt="" />
+              <img class="char-layer" src="/_blob/6747efc7118ab316168854de3f6a0faf" alt="" style="opacity:{{mouthRestOp}}" />
+              <img class="char-layer" src="/_blob/1ba22ec0f2250f56df781ea2e9ae4f65" alt="" style="opacity:{{mouthOpenOp}}" />
+              <img class="char-layer" src="/_blob/662445512d79c325cbcc2e066b5eb207" alt="" style="opacity:{{mouthTeethOp}}" />
+              <img class="char-layer char-blink" src="/_blob/6373d6d624173ff5c436e9b2e4695ea0" alt="" />
+            </div>
+            <img class="char-layer" src="/_blob/f0eb7b43d329b6b0b10ce7d26b333dce" alt="" />
+            <div class="char-stars-row" aria-hidden="true">
+              <sc-for list="{{starDots}}" as="star" hint-placeholder-count="8">
+                <img class="{{star.cls}}" src="/_blob/4d38ea4766be4b43ebf9fc8cc45ef4ca" alt="" style="left:{{star.left}}%;top:{{star.top}}%" />
+              </sc-for>
+            </div>
+            <p class="char-caption{{captionCursorCls}}">
+              <sc-for list="{{qWords}}" as="w" hint-placeholder-count="20">
+                <span class="caption-word">{{w.text}}</span>
+              </sc-for>
+            </p>
+            <div class="quiz-choices" style="opacity:{{choicesOpacity}};pointer-events:{{choicesPointerEvents}}">
+              <sc-for list="{{qOptions}}" as="opt" hint-placeholder-count="5">
+                <button class="quiz-choice" onClick="{{opt.pick}}">{{opt.text}}</button>
+              </sc-for>
+            </div>
+            <p class="quiz-tag">{{qCategory}} — {{qPos}} of 8</p>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{isDraw}}" hint-placeholder-val="{{false}}">
+          <div class="stack draw-stack">
+            <!-- Each step gets its own branch (rather than one bound to
+                 cardPos/cardLabel) so the eyebrow/headline/note truly
+                 unmount and remount as the user moves from past to present
+                 to future, replaying the fade-up instead of just swapping
+                 text in place. -->
+            <sc-if value="{{isCardStep0}}" hint-placeholder-val="{{false}}">
+              <span class="eyebrow fade-block">Card {{cardPos}} of 3</span>
+              <h1 class="display fade-block" style="margin:10px 0 0;font-size:clamp(40px,5.5vw,64px);line-height:1.02;animation-delay:120ms">{{cardLabel}}</h1>
+              <p class="note fade-block" style="margin:16px auto 0;max-width:400px;animation-delay:240ms">Draw a card from the deck and lay it face up under the camera.</p>
+            </sc-if>
+            <sc-if value="{{isCardStep1}}" hint-placeholder-val="{{false}}">
+              <span class="eyebrow fade-block">Card {{cardPos}} of 3</span>
+              <h1 class="display fade-block" style="margin:10px 0 0;font-size:clamp(40px,5.5vw,64px);line-height:1.02;animation-delay:120ms">{{cardLabel}}</h1>
+              <p class="note fade-block" style="margin:16px auto 0;max-width:400px;animation-delay:240ms">Draw a card from the deck and lay it face up under the camera.</p>
+            </sc-if>
+            <sc-if value="{{isCardStep2}}" hint-placeholder-val="{{false}}">
+              <span class="eyebrow fade-block">Card {{cardPos}} of 3</span>
+              <h1 class="display fade-block" style="margin:10px 0 0;font-size:clamp(40px,5.5vw,64px);line-height:1.02;animation-delay:120ms">{{cardLabel}}</h1>
+              <p class="note fade-block" style="margin:16px auto 0;max-width:400px;animation-delay:240ms">Draw a card from the deck and lay it face up under the camera.</p>
+            </sc-if>
+
+            <div class="draw-carousel fade-block" style="animation-delay:80ms">
+              <div class="draw-card" style="transform:translate({{card0X}}px,{{card0Y}}px) scale({{card0Scale}});opacity:{{card0Opacity}};z-index:{{card0Z}}">
+                <div class="draw-card-frame {{card0Cls}}">
+                  <sc-if value="{{card0Active}}" hint-placeholder-val="{{false}}">
+                    <div class="bracket" style="left:16px;top:16px;border-top-width:2px;border-left-width:2px;border-radius:6px 0 0 0"></div>
+                    <div class="bracket" style="right:16px;top:16px;border-top-width:2px;border-right-width:2px;border-radius:0 6px 0 0"></div>
+                    <div class="bracket" style="left:16px;bottom:16px;border-bottom-width:2px;border-left-width:2px;border-radius:0 0 0 6px"></div>
+                    <div class="bracket" style="right:16px;bottom:16px;border-bottom-width:2px;border-right-width:2px;border-radius:0 0 6px 0"></div>
+                    <div class="scan-line"></div>
+                    <span class="note">Place your card here</span>
+                  </sc-if>
+                  <sc-if value="{{card0Done}}" hint-placeholder-val="{{false}}">
+                    <span class="draw-slot-check">✓</span>
+                  </sc-if>
+                </div>
+              </div>
+
+              <div class="draw-card" style="transform:translate({{card1X}}px,{{card1Y}}px) scale({{card1Scale}});opacity:{{card1Opacity}};z-index:{{card1Z}}">
+                <div class="draw-card-frame {{card1Cls}}">
+                  <sc-if value="{{card1Active}}" hint-placeholder-val="{{false}}">
+                    <div class="bracket" style="left:16px;top:16px;border-top-width:2px;border-left-width:2px;border-radius:6px 0 0 0"></div>
+                    <div class="bracket" style="right:16px;top:16px;border-top-width:2px;border-right-width:2px;border-radius:0 6px 0 0"></div>
+                    <div class="bracket" style="left:16px;bottom:16px;border-bottom-width:2px;border-left-width:2px;border-radius:0 0 0 6px"></div>
+                    <div class="bracket" style="right:16px;bottom:16px;border-bottom-width:2px;border-right-width:2px;border-radius:0 0 6px 0"></div>
+                    <div class="scan-line"></div>
+                    <span class="note">Place your card here</span>
+                  </sc-if>
+                  <sc-if value="{{card1Done}}" hint-placeholder-val="{{false}}">
+                    <span class="draw-slot-check">✓</span>
+                  </sc-if>
+                </div>
+              </div>
+
+              <div class="draw-card" style="transform:translate({{card2X}}px,{{card2Y}}px) scale({{card2Scale}});opacity:{{card2Opacity}};z-index:{{card2Z}}">
+                <div class="draw-card-frame {{card2Cls}}">
+                  <sc-if value="{{card2Active}}" hint-placeholder-val="{{false}}">
+                    <div class="bracket" style="left:16px;top:16px;border-top-width:2px;border-left-width:2px;border-radius:6px 0 0 0"></div>
+                    <div class="bracket" style="right:16px;top:16px;border-top-width:2px;border-right-width:2px;border-radius:0 6px 0 0"></div>
+                    <div class="bracket" style="left:16px;bottom:16px;border-bottom-width:2px;border-left-width:2px;border-radius:0 0 0 6px"></div>
+                    <div class="bracket" style="right:16px;bottom:16px;border-bottom-width:2px;border-right-width:2px;border-radius:0 0 6px 0"></div>
+                    <div class="scan-line"></div>
+                    <span class="note">Place your card here</span>
+                  </sc-if>
+                  <sc-if value="{{card2Done}}" hint-placeholder-val="{{false}}">
+                    <span class="draw-slot-check">✓</span>
+                  </sc-if>
+                </div>
+              </div>
+            </div>
+
+            <div class="fade-block" style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:24px;animation-delay:200ms">
+              <span class="pulse-dot"></span>
+              <span class="note" style="font-size:13px">Waiting for your card</span>
+            </div>
+            <div class="fade-block" style="margin-top:20px;animation-delay:320ms">
+              <button class="btn btn-primary" onClick="{{placeCard}}">Place card →</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{isFlip}}" hint-placeholder-val="{{false}}">
+          <div class="stack">
+            <div class="fade-block" style="display:flex;gap:44px;justify-content:center;margin-bottom:40px;flex-wrap:wrap">
+              <sc-for list="{{cards}}" as="card" hint-placeholder-count="3">
+                <div class="flip-slot" style="display:flex;flex-direction:column;align-items:center;gap:16px;transform:{{card.wrapTransform}};opacity:{{card.wrapOpacity}}">
+                  <div class="flip-card-wrap" style="width:184px;height:258px;perspective:1400px">
+                    <div class="flip-inner" style="transform: {{card.rot}}">
+                      <div class="flip-face card-back"><div class="card-back-rays"></div></div>
+                      <div class="flip-face flip-rear card-face">
+                        <div class="card-index" style="left:10px;top:10px;font-size:14px;color:{{card.suitColor}}"><span>{{card.rank}}</span><span>{{card.suitChar}}</span></div>
+                        <div class="card-centre"><span style="font-size:28px;color:{{card.suitColor}}">{{card.suitChar}}</span></div>
+                        <div class="card-index" style="right:10px;bottom:10px;font-size:14px;transform:rotate(180deg);color:{{card.suitColor}}"><span>{{card.rank}}</span><span>{{card.suitChar}}</span></div>
+                        <div class="card-sheen"></div>
+                      </div>
+                    </div>
+                  </div>
+                  <span class="note" style="letter-spacing:.14em;text-transform:uppercase;font-size:13px;color:{{card.labelColor}}">{{card.label}}</span>
+                </div>
+              </sc-for>
+            </div>
+            <!-- Keyed per active card (rather than one block bound to
+                 activeCardName/activeCardText) so the headline and
+                 description truly unmount and remount each time a new
+                 card becomes active, replaying the fade-up and the
+                 word-by-word reveal instead of just swapping text in a
+                 node that's already settled. -->
+            <sc-if value="{{isFlipActive0}}" hint-placeholder-val="{{false}}">
+              <h2 class="display fade-block" style="margin:0;font-size:clamp(32px,5vw,50px)">{{activeCardName}}</h2>
+              <p style="max-width:720px;margin:16px 0 32px;font-family:var(--font-display);font-size:clamp(20px,3vw,32px);line-height:1.38;color:var(--ink)">
+                <sc-for list="{{cardTextWords}}" as="w" hint-placeholder-count="30">
+                  <span class="caption-word" style="animation-delay:{{w.delay}}">{{w.text}}</span>
+                </sc-for>
+              </p>
+            </sc-if>
+            <sc-if value="{{isFlipActive1}}" hint-placeholder-val="{{false}}">
+              <h2 class="display fade-block" style="margin:0;font-size:clamp(32px,5vw,50px)">{{activeCardName}}</h2>
+              <p style="max-width:720px;margin:16px 0 32px;font-family:var(--font-display);font-size:clamp(20px,3vw,32px);line-height:1.38;color:var(--ink)">
+                <sc-for list="{{cardTextWords}}" as="w" hint-placeholder-count="30">
+                  <span class="caption-word" style="animation-delay:{{w.delay}}">{{w.text}}</span>
+                </sc-for>
+              </p>
+            </sc-if>
+            <sc-if value="{{isFlipActive2}}" hint-placeholder-val="{{false}}">
+              <h2 class="display fade-block" style="margin:0;font-size:clamp(32px,5vw,50px)">{{activeCardName}}</h2>
+              <p style="max-width:720px;margin:16px 0 32px;font-family:var(--font-display);font-size:clamp(20px,3vw,32px);line-height:1.38;color:var(--ink)">
+                <sc-for list="{{cardTextWords}}" as="w" hint-placeholder-count="30">
+                  <span class="caption-word" style="animation-delay:{{w.delay}}">{{w.text}}</span>
+                </sc-for>
+              </p>
+            </sc-if>
+            <button class="btn btn-primary" onClick="{{nextCard}}">{{flipBtnLabel}}</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{isReadingIntro}}" hint-placeholder-val="{{false}}">
+          <div class="synthesis-stage">
+            <p class="synthesis-lead fade-block">The stars are telling me you are</p>
+            <div class="synthesis-ball-wrap fade-block" style="animation-delay:120ms">
+              <img class="synthesis-ball" src="/_blob/b753c368abb1ff9ece4dcf35b11ea628" alt="" aria-hidden="true" />
+              <div class="orbit-wrap fade-block" style="animation-delay:1700ms" aria-hidden="true">
+                <div class="orbit-ring">
+                  <sc-for list="{{archetypeOrbitChars}}" as="c" hint-placeholder-count="36">
+                    <span class="orbit-char" style="transform:translate(-50%,-50%) rotateY({{c.rotateDeg}}deg) translateZ(clamp(190px,26vw,380px))">{{c.ch}}</span>
+                  </sc-for>
+                </div>
+              </div>
+              <p class="orbit-caption fade-block" style="animation-delay:1900ms" aria-hidden="true">{{archetypeDesc}}</p>
+              <h1 class="display sr-only">{{archetypeName}} — {{archetypeDesc}}</h1>
+            </div>
+            <sc-if value="{{synthesisButtonVisible}}" hint-placeholder-val="{{false}}">
+              <button class="btn btn-primary fade-block" style="margin-top:34px" onClick="{{go_fortune}}">See your fortune →</button>
+            </sc-if>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{isFortune}}" hint-placeholder-val="{{false}}">
+          <div class="synthesis-stage fortune-stage" style="display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:72vh;text-align:center">
+            <div class="synthesis-ball-wrap fade-block" style="width:clamp(320px,46vw,640px)">
+              <img class="synthesis-ball" src="/_blob/b753c368abb1ff9ece4dcf35b11ea628" alt="" aria-hidden="true" />
+              <img class="fortune-icon" src="/_blob/24ba11012e0dcc955032cffefec18acf" alt="" aria-hidden="true" style="{{icon1Style}}" />
+              <img class="fortune-icon eye" src="/_blob/053034f23a30b9000292a670e565178d" alt="" aria-hidden="true" style="{{icon2Style}}" />
+              <img class="fortune-icon" src="/_blob/3e021103dc0bad693329d5676151b61e" alt="" aria-hidden="true" style="{{icon3Style}}" />
+              <div class="fortune-phase fortune-phase-orbit" style="{{phase1Style}}" aria-hidden="true">
+                <div class="orbit-ring">
+                  <sc-for list="{{phase1Chars}}" as="c" hint-placeholder-count="36">
+                    <span class="orbit-char" style="transform:translate(-50%,-50%) rotateY({{c.rotateDeg}}deg) translateZ(clamp(190px,26vw,380px))">{{c.ch}}</span>
+                  </sc-for>
+                </div>
+              </div>
+              <div class="fortune-phase fortune-phase-orbit" style="{{phase2Style}}" aria-hidden="true">
+                <div class="orbit-ring">
+                  <sc-for list="{{phase2Chars}}" as="c" hint-placeholder-count="36">
+                    <span class="orbit-char" style="transform:translate(-50%,-50%) rotateY({{c.rotateDeg}}deg) translateZ(clamp(190px,26vw,380px))">{{c.ch}}</span>
+                  </sc-for>
+                </div>
+              </div>
+              <div class="fortune-phase fortune-phase-orbit" style="{{phase3Style}}" aria-hidden="true">
+                <div class="orbit-ring">
+                  <sc-for list="{{phase3Chars}}" as="c" hint-placeholder-count="36">
+                    <span class="orbit-char" style="transform:translate(-50%,-50%) rotateY({{c.rotateDeg}}deg) translateZ(clamp(190px,26vw,380px))">{{c.ch}}</span>
+                  </sc-for>
+                </div>
+              </div>
+              <div class="fortune-phase fortune-text" style="{{fortuneTextStyle}}">
+                <span class="fortune-text-label">Your fortune</span>
+                <p class="fortune-text-body" style="width:100%;margin:0;text-align:center"><sc-for list="{{fortuneWords}}" as="w" hint-placeholder-count="30"><span class="fortune-word" style="animation-delay:{{w.delay}}">{{w.text}}</span> </sc-for></p>
+              </div>
+              <div class="fortune-phase fortune-text" style="{{adviceTextStyle}}">
+                <span class="fortune-text-label">My advice</span>
+                <p class="fortune-text-body advice" style="width:100%;margin:0;text-align:center"><sc-for list="{{adviceWords}}" as="w" hint-placeholder-count="14"><span class="fortune-word" style="animation-delay:{{w.delay}}">{{w.text}}</span> </sc-for></p>
+              </div>
+            </div>
+            <p class="sr-only">Taking in your quiz results, your behavior, and the meaning of your cards. Your fortune: {{archetypeFortuneText}} My advice: {{archetypeAdvice}}</p>
+            <button class="btn btn-primary fortune-next" style="{{fortuneBtnStyle}}" onClick="{{go_reveal}}">And what did I give away? →</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{isReveal}}" hint-placeholder-val="{{false}}">
+          <div class="stack">
+            <h1 class="display fade-block" style="margin:0;font-size:clamp(38px,5.4vw,72px);line-height:1.05">Four answers chose your type</h1>
+            <p class="muted fade-block" style="margin:14px 0 0;font-size:clamp(14px,1.2vw,17px);color:var(--body2);opacity:.8;animation-delay:120ms">Questions 5 to 8 only. The highest score won.</p>
+            <div class="arch-row fade-block" style="animation-delay:220ms">
+              <sc-for list="{{archetypeRows}}" as="row" hint-placeholder-count="5">
+                <div class="arch-col {{row.cls}}">
+                  <div class="arch-orb-box">
+                    <div class="arch-orb {{row.cls}}" style="width:{{row.size}}px;height:{{row.size}}px;animation-delay:{{row.delay}}"></div>
+                  </div>
+                  <span class="arch-name">{{row.short}}</span>
+                  <span class="arch-score">{{row.signed}}</span>
+                </div>
+              </sc-for>
+            </div>
+            <button class="btn btn-primary fade-block" style="margin-top:clamp(36px,7vh,72px);animation-delay:460ms" onClick="{{go_type}}">And what did the room notice? →</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{isType}}" hint-placeholder-val="{{false}}">
+          <div class="stack">
+            <span class="eyebrow fade-block">Behind the curtain</span>
+            <h1 class="display fade-block" style="margin:10px 0 0;font-size:clamp(28px,4vw,42px);animation-delay:80ms">What I noticed while you answered</h1>
+            <p class="muted fade-block" style="margin:8px 0 clamp(16px,3vh,28px);max-width:560px;font-size:14.5px;animation-delay:160ms">And how each clue shaped the words of your fortune.</p>
+            <div class="obs fade-block" style="animation-delay:240ms">
+              <div class="obs-weight-labels"><span><b>70%</b> your answers</span><span>what I noticed <b>{{obsWeightLabel}}</b></span></div>
+              <div class="obs-weight" aria-hidden="true">
+                <span style="flex:70;background:rgba(243,236,228,.28)"></span>
+                <span style="flex:30;background:{{obsWeightColor}}"></span>
+              </div>
+              <p class="obs-weight-note">{{obsWeightNote}}</p>
+              <div class="obs-head" aria-hidden="true">
+                <span>Category</span>
+                <span class="obs-scale"><span>Low</span><span>Moderate</span><span>High</span></span>
+                <span class="obs-arrow"></span>
+                <span class="obs-effect-h">So the fortune used</span>
+              </div>
+              <sc-for list="{{obsRows}}" as="row" hint-placeholder-count="7">
+                <div class="obs-row {{row.cls}}">
+                  <span class="obs-name">{{row.label}}</span>
+                  <div class="obs-seg" aria-label="{{row.aria}}">
+                    <span class="{{row.c1}}">{{row.t1}}</span>
+                    <span class="{{row.c2}}">{{row.t2}}</span>
+                    <span class="{{row.c3}}">{{row.t3}}</span>
+                  </div>
+                  <span class="obs-arrow" aria-hidden="true">{{row.arrow}}</span>
+                  <span class="obs-effect">{{row.effect}}<sc-if value="{{row.used}}" hint-placeholder-val="{{false}}"><span class="obs-tag">Used most</span></sc-if></span>
+                </div>
+              </sc-for>
+            </div>
+            <p class="obs-foot fade-block" style="animation-delay:340ms">These are clues, not conclusions about how you feel or who you are. Your archetype came from your answers alone.</p>
+            <button class="btn btn-primary fade-block" style="margin-top:clamp(12px,2.2vh,20px);padding:14px 28px;animation-delay:420ms" onClick="{{go_welcome}}">Finish &amp; erase</button>
+            <span class="note" style="margin-top:8px;font-size:12px">Saved: nothing</span>
+          </div>
+        </sc-if>
+
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props){
+    super(props);
+    this.state = {
+      screen: "welcome", qIdx: 0, nameValue: "", cardStep: 0, flipIdx: 0,
+      talking: false, captionWordIdx: -1, zooming: false, wiping: false, curtainWiping: false,
+      wantsSensors: true, responses: [null,null,null,null,null,null,null,null],
+      archetypeKey: null, archetypeScores: null, behav: null, reading: null,
+      nameListening: false, micUnsupported: false,
+      thanksStep: 0, ballVisible: false, ballZooming: false, synthesisButtonVisible: false,
+      musicOn: true, mouth: "rest"
+    };
+    this._recognition = null;
+    this._talkTimer = null;
+    this._captionTimer = null;
+    this._fallbackTimer = null;
+    this._speechToken = 0;
+    this._femaleVoice = undefined;
+    this._voiceListenerAdded = false;
+    this._voicesWarmed = false;
+    this._stream = null; this._audioCtx = null; this._analyser = null; this._dataArray = null;
+    this._video = null; this._canvas = null; this._ctx2d = null; this._prevFrame = null;
+    this._sampleTimer = null;
+    this._volumeSamples = []; this._motionSamples = []; this._onsetCount = 0; this._wasLoud = false;
+    this._responseTimes = []; this._qStart = 0;
+    // Background music can't start until the visitor interacts with the
+    // page (browser autoplay rules), so the first click or key press
+    // anywhere starts it.
+    this._musicCtx = null; this._musicGain = null; this._musicTimer = null; this._musicStarting = false;
+    this._sfxGain = null; this._sfxBufs = {}; this._sfxRaw = {}; this._lastSfxAt = 0; this._sceneTimers = [];
+    if (typeof window !== "undefined") {
+      // Fetch the effect files right away (no audio context needed for
+      // that) so they're ready to decode the instant sound is allowed.
+      Object.keys(this.SFX_FILES).forEach(name => {
+        fetch(this.SFX_FILES[name]).then(r => r.arrayBuffer()).then(b => {
+          this._sfxRaw[name] = b;
+          this._decodeSfx(name);
+        }).catch(() => {});
+      });
+      const kick = () => {
+        window.removeEventListener("pointerdown", kick, true);
+        window.removeEventListener("keydown", kick, true);
+        this._ensureAudio();
+        Object.keys(this._sfxRaw).forEach(name => this._decodeSfx(name));
+        if (this.state.musicOn) this._startMusic();
+      };
+      window.addEventListener("pointerdown", kick, true);
+      window.addEventListener("keydown", kick, true);
+      // Button clicks. Deferred one tick so the button's own handler runs
+      // first: if that handler already played its own effect (a card flip,
+      // the carousel turning, a whoosh), the generic click stays quiet
+      // instead of stacking on top of it.
+      window.addEventListener("click", (e) => {
+        const t = e.target && e.target.closest ? e.target.closest("button") : null;
+        if (!t) return;
+        const at = Date.now();
+        setTimeout(() => { if (this._lastSfxAt < at - 5) this.playSfx("click", 0.55, true); }, 0);
+      }, true);
+    }
+    // Every state change passes through here, so the sound for a moment
+    // is tied to the moment itself (a cloud wipe starting, a card turning)
+    // rather than to whichever button happened to cause it.
+    const origSetState = this.setState.bind(this);
+    this.setState = (patch, ...rest) => {
+      if (patch && typeof patch === "object") { try { this._sfxForPatch(patch); } catch (e) {} }
+      return origSetState(patch, ...rest);
+    };
+  }
+
+  // ===== Sound effects =====
+  SFX_FILES = {
+    click: "/_blob/e42509eb9423bc25af383095d3deb741",
+    rotate: "/_blob/5149b2d097ad91989781274a05c067d2",
+    whoosh: "/_blob/5146bdbec8091804f2b5784a156e0b11",
+    flip: "/_blob/7b19653679eafab043ff6226760c4001"
+  };
+
+  _ensureAudio(){
+    if (this._musicCtx || typeof window === "undefined") return this._musicCtx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try { this._musicCtx = new AC(); } catch (e) { return null; }
+    const ctx = this._musicCtx;
+    this._sfxGain = ctx.createGain();
+    this._sfxGain.gain.value = this.state.musicOn ? 1 : 0;
+    this._sfxGain.connect(ctx.destination);
+    try { if (ctx.resume) ctx.resume(); } catch (e) {}
+    return ctx;
+  }
+
+  _decodeSfx(name){
+    const ctx = this._musicCtx, raw = this._sfxRaw[name];
+    if (!ctx || !raw || this._sfxBufs[name]) return;
+    this._sfxBufs[name] = "pending";
+    ctx.decodeAudioData(raw.slice(0), buf => { this._sfxBufs[name] = buf; }, () => { delete this._sfxBufs[name]; });
+  }
+
+  // generic=true is only the button click; everything else counts as a
+  // "real" effect, which tells the click handler to stay quiet.
+  playSfx(name, vol = 1, generic = false){
+    if (!generic) this._lastSfxAt = Date.now();
+    const ctx = this._musicCtx, buf = this._sfxBufs[name];
+    if (!ctx || !buf || buf === "pending" || !this._sfxGain || !this.state.musicOn) return;
+    try {
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const g = ctx.createGain();
+      g.gain.value = vol;
+      src.connect(g); g.connect(this._sfxGain);
+      src.start();
+    } catch (e) {}
+  }
+
+  _clearSceneTimers(){
+    this._sceneTimers.forEach(t => clearTimeout(t));
+    this._sceneTimers = [];
+  }
+
+  _sceneSfx(screen, atSec, name, vol){
+    this._sceneTimers.push(setTimeout(() => {
+      if (this.state.screen === screen) this.playSfx(name, vol);
+    }, atSec * 1000));
+  }
+
+  _sfxForPatch(p){
+    const prev = this.state;
+    const turnedOn = k => p[k] === true && !prev[k];
+    // Cloud wipes, the curtain, the push in toward "Come closer", and the
+    // dive into the crystal ball.
+    if (turnedOn("wiping") || turnedOn("curtainWiping") || turnedOn("zooming") || turnedOn("ballZooming")) {
+      this.playSfx("whoosh", 0.8);
+    }
+    // The draw carousel turning to the next card.
+    if (typeof p.cardStep === "number" && p.cardStep !== prev.cardStep && prev.screen === "draw" && (p.screen === undefined || p.screen === "draw")) {
+      this.playSfx("rotate", 0.7);
+    }
+    // A card turning face up.
+    if (typeof p.flipIdx === "number" && p.flipIdx > prev.flipIdx) {
+      this.playSfx("flip", 1.6);
+    }
+    if (p.screen && p.screen !== prev.screen) {
+      this._clearSceneTimers();
+      // Archetype reveal: a soft whoosh as the name starts to orbit.
+      if (p.screen === "readingIntro") this._sceneSfx("readingIntro", 1.7, "whoosh", 0.4);
+      // Fortune scene: her hands sweep in, each "taking in…" phrase
+      // arrives with the carousel sound, and the fortune and the advice
+      // each land with a soft whoosh.
+      if (p.screen === "fortune") {
+        const t = this._fortuneTimes;
+        this._sceneSfx("fortune", 0.2, "whoosh", 0.45);
+        if (t) {
+          [t.p1, t.p2, t.p3].forEach(at => this._sceneSfx("fortune", at, "rotate", 0.35));
+          this._sceneSfx("fortune", t.fortuneIn, "whoosh", 0.5);
+          this._sceneSfx("fortune", t.adviceIn, "whoosh", 0.45);
+        }
+      }
+    }
+  }
+
+  // ===== Background music =====
+  // The track is a 20s swell that fades to silence at both ends, so a plain
+  // loop would leave a dead gap every 20s. Instead a new copy starts 4s
+  // before the previous one ends: the fade-out of one overlaps the fade-in
+  // of the next, giving a continuous drone that gently breathes.
+  _startMusic(){
+    if (this._musicStarting || typeof window === "undefined") return;
+    const ctx = this._ensureAudio();
+    if (!ctx) return;
+    this._musicStarting = true;
+    const gain = ctx.createGain();
+    gain.gain.value = 0;
+    gain.connect(ctx.destination);
+    this._musicGain = gain;
+    try { if (ctx.resume) ctx.resume(); } catch (e) {}
+    fetch("/_blob/78758d728ea9b0e5251dc1d76cbcc45f")
+      .then(r => r.arrayBuffer())
+      .then(b => new Promise((res, rej) => ctx.decodeAudioData(b, res, rej)))
+      .then(buf => {
+        const OVERLAP = 4;
+        const period = Math.max(1, buf.duration - OVERLAP);
+        let next = ctx.currentTime + 0.05;
+        const schedule = () => {
+          while (next < ctx.currentTime + 6) {
+            const src = ctx.createBufferSource();
+            src.buffer = buf;
+            src.connect(gain);
+            src.start(next);
+            next += period;
+          }
+        };
+        schedule();
+        this._musicTimer = setInterval(schedule, 1000);
+        this._setMusicVolume(this.state.musicOn);
+      })
+      .catch(() => { this._musicStarting = false; });
+  }
+
+  _setMusicVolume(on){
+    const ctx = this._musicCtx, g = this._musicGain;
+    if (!ctx || !g) return;
+    const t = ctx.currentTime;
+    try {
+      g.gain.cancelScheduledValues(t);
+      g.gain.setValueAtTime(g.gain.value, t);
+      g.gain.linearRampToValueAtTime(on ? 0.35 : 0, t + (on ? 2.5 : 0.6));
+      if (this._sfxGain) this._sfxGain.gain.setValueAtTime(on ? 1 : 0, t);
+      if (on && ctx.resume) ctx.resume();
+    } catch (e) {}
+  }
+
+  startSensors(){
+    this._volumeSamples = []; this._motionSamples = []; this._onsetCount = 0; this._wasLoud = false;
+    this._responseTimes = []; this._qStart = Date.now();
+    if (typeof navigator === "undefined" || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+    navigator.mediaDevices.getUserMedia({ audio: true, video: true }).then((stream) => {
+      this._stream = stream;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        this._audioCtx = new AudioCtx();
+        const source = this._audioCtx.createMediaStreamSource(stream);
+        this._analyser = this._audioCtx.createAnalyser();
+        this._analyser.fftSize = 1024;
+        this._dataArray = new Uint8Array(this._analyser.frequencyBinCount);
+        source.connect(this._analyser);
+      } catch (e) {}
+      try {
+        this._video = document.createElement("video");
+        this._video.muted = true;
+        this._video.playsInline = true;
+        this._video.srcObject = stream;
+        this._video.play().catch(() => {});
+        this._canvas = document.createElement("canvas");
+        this._canvas.width = 32; this._canvas.height = 24;
+        this._ctx2d = this._canvas.getContext("2d", { willReadFrequently: true });
+      } catch (e) {}
+      this._sampleTimer = setInterval(() => this.sampleTick(), 350);
+    }).catch(() => {});
+  }
+
+  sampleTick(){
+    if (this._analyser && this._dataArray) {
+      this._analyser.getByteTimeDomainData(this._dataArray);
+      let sum = 0;
+      for (let i = 0; i < this._dataArray.length; i++) { const v = (this._dataArray[i] - 128) / 128; sum += v * v; }
+      const rms = Math.sqrt(sum / this._dataArray.length);
+      this._volumeSamples.push(rms);
+      const loud = rms > 0.06;
+      if (loud && !this._wasLoud) this._onsetCount++;
+      this._wasLoud = loud;
+    }
+    if (this._video && this._ctx2d && this._video.readyState >= 2) {
+      try {
+        this._ctx2d.drawImage(this._video, 0, 0, 32, 24);
+        const frame = this._ctx2d.getImageData(0, 0, 32, 24).data;
+        if (this._prevFrame) {
+          let diff = 0;
+          for (let i = 0; i < frame.length; i += 4) diff += Math.abs(frame[i] - this._prevFrame[i]);
+          this._motionSamples.push(diff / (32 * 24 * 255));
+        }
+        this._prevFrame = frame;
+      } catch (e) {}
+    }
+  }
+
+  stopSensors(){
+    if (this._sampleTimer) { clearInterval(this._sampleTimer); this._sampleTimer = null; }
+    if (this._stream) { this._stream.getTracks().forEach(t => t.stop()); this._stream = null; }
+    if (this._audioCtx) { try { this._audioCtx.close(); } catch (e) {} this._audioCtx = null; }
+    this._video = null; this._ctx2d = null; this._canvas = null; this._prevFrame = null;
+  }
+
+  // Lets her hear the name spoken aloud, with no separate mode or mic
+  // button to tap — it just starts the moment the name screen opens (still
+  // inside a genuine click handler, so browsers allow it) and keeps
+  // listening on its own. Chrome's SpeechRecognition stops itself after a
+  // pause even in continuous mode, so onend restarts it automatically as
+  // long as _nameAutoListen is still true; typing in the field (setName)
+  // or leaving the screen sets that false first, which is what actually
+  // ends it.
+  _startNameRecognition(){
+    const w = typeof window !== "undefined" ? window : null;
+    const SR = w && (w.SpeechRecognition || w.webkitSpeechRecognition);
+    if (!SR) { this.setState({ micUnsupported: true, nameListening: false }); return; }
+    this._nameAutoListen = true;
+    try {
+      if (this._recognition) { try { this._recognition.stop(); } catch (e) {} }
+      const rec = new SR();
+      this._recognition = rec;
+      rec.lang = "en-US";
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+      rec.onresult = (e) => {
+        let transcript = "";
+        for (let i = 0; i < e.results.length; i++) transcript += e.results[i][0].transcript;
+        const cleaned = transcript.trim().replace(/[.!?]+$/, "");
+        const titled = cleaned.replace(/\w\S*/g, (t) => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase());
+        this.setState({ nameValue: titled });
+      };
+      rec.onend = () => {
+        this._recognition = null;
+        if (this._nameAutoListen) { this._startNameRecognition(); return; }
+        this.setState({ nameListening: false });
+      };
+      rec.onerror = () => { this._recognition = null; this.setState({ nameListening: false }); };
+      this.setState({ nameListening: true, micUnsupported: false });
+      rec.start();
+    } catch (e) {
+      this._recognition = null;
+      this.setState({ nameListening: false, micUnsupported: true });
+    }
+  }
+
+  _stopNameRecognition(){
+    this._nameAutoListen = false;
+    if (this._recognition) { try { this._recognition.stop(); } catch (e) {} }
+    this.setState({ nameListening: false });
+  }
+
+  recordResponseTime(){
+    const dt = Date.now() - this._qStart;
+    this._responseTimes.push(dt);
+    this._qStart = Date.now();
+  }
+
+  finalizeBehavior(){
+    const avg = (arr) => arr.length ? arr.reduce((a,b)=>a+b,0) / arr.length : null;
+    const toScore = (val, lo, hi) => val === null ? null : (val < lo ? 1 : (val < hi ? 2 : 3));
+    const volAvg = avg(this._volumeSamples);
+    const motionAvg = avg(this._motionSamples);
+    const respAvg = avg(this._responseTimes);
+    const seconds = this._volumeSamples.length * 0.35;
+    const onsetRate = seconds > 0 ? this._onsetCount / seconds : null;
+    return {
+      bodyMovement: toScore(motionAvg, 0.012, 0.03),
+      handMovements: null,
+      facialExpressiveness: null,
+      speakingSpeed: (!this._volumeSamples.length || onsetRate === null) ? null : toScore(onsetRate, 0.15, 0.4),
+      speakingVolume: toScore(volAvg, 0.03, 0.09),
+      tone: null,
+      responseSpeed: respAvg === null ? null : (respAvg > 7000 ? 1 : (respAvg > 3000 ? 2 : 3))
+    };
+  }
+
+  computeArchetype(responses){
+    const E = responses[4], A = responses[5], F = responses[6], J = responses[7];
+    const scores = {
+      wildcard: (E-3) + (A-3) + 0.7*(3-J),
+      wandering: (F-3) + (3-J) + 0.3*(3-E),
+      curious: (3-E) + (3-A) + 0.3*(J-3),
+      planner: (J-3) + (3-F) + 0.7*(A-3),
+      comfort: (F-3) + (3-A) + 0.5*(3-E)
+    };
+    let winnerKey = this.ARCHETYPES[0].key, winnerScore = -Infinity;
+    this.ARCHETYPES.forEach(a => {
+      const sc = scores[a.key];
+      if (sc > winnerScore + 1e-9) { winnerScore = sc; winnerKey = a.key; }
+    });
+    return { scores, winnerKey };
+  }
+
+  personalizationSentence(responses){
+    let bestIdx = -1, bestDist = 0;
+    for (let i = 0; i < 4; i++) {
+      const val = responses[i];
+      if (val === null || val === undefined) continue;
+      const dist = Math.abs(val - 3);
+      if (dist > bestDist) { bestDist = dist; bestIdx = i; }
+    }
+    if (bestIdx === -1) return null;
+    const val = responses[bestIdx];
+    return val > 3 ? this.PERSONALIZATION[bestIdx].high : this.PERSONALIZATION[bestIdx].low;
+  }
+
+  // Per the behavioural-observation guidelines: combine whatever categories
+  // the camera/mic actually captured rather than letting one dominate, skip
+  // any category with no data, and never state a score outright — only the
+  // mood/theme words it maps to. Returns up to two blended phrases so a
+  // single loud signal (e.g. speaking volume) can't stand in for the whole
+  // reading on its own.
+  behaviorThemes(behav){
+    if (!behav) return [];
+    const order = ["bodyMovement","handMovements","facialExpressiveness","speakingSpeed","speakingVolume","tone","responseSpeed"];
+    const present = order
+      .map(key => ({ key, score: behav[key] }))
+      .filter(entry => entry.score !== null && entry.score !== undefined)
+      .sort((a, b) => Math.abs(b.score - 2) - Math.abs(a.score - 2));
+    if (!present.length) return [];
+    return present.slice(0, 2).map(({ key, score }) => {
+      const meta = this.BEHAVIOR_META[key];
+      const word = meta.words[score - 1];
+      return key === "responseSpeed"
+        ? `Themes of ${word} are shaping what's ahead.`
+        : `There's a ${word} quality moving through you right now.`;
+    });
+  }
+
+  // ===== Fortune scene timing =====
+  // Everything on the fortune screen is sequenced by CSS animation delays
+  // computed here, so the whole scene replays cleanly every time the
+  // screen mounts and there are no timers to clean up. Times in seconds.
+  // Reading time scales with the fortune's actual length (it's generated
+  // per reading, so it varies): about 3 words a second, plus a few
+  // seconds to settle and reread, clamped so a short one isn't rushed and
+  // a long one doesn't stall.
+  orbitChars(text){
+    const unit = text + "   ✦   ";
+    const stepDeg = 3.6;
+    const totalSlots = Math.round(360 / stepDeg);
+    let full = "";
+    while (full.length < totalSlots) full += unit;
+    return full.slice(0, totalSlots).split("").map((ch, i) => ({
+      ch: ch === " " ? "\u00a0" : ch,
+      rotateDeg: (i * stepDeg).toFixed(1)
+    }));
+  }
+
+  fortuneSceneVals(reading){
+    const FADE = 0.8;
+    const words = t => String(t || "").trim().split(/\s+/).filter(Boolean).length;
+    const readTime = (t, min, max) => Math.min(max, Math.max(min, words(t) / 3 + 3));
+    const inOut = (start, end) =>
+      `animation:phaseIn ${FADE}s var(--ease) ${start.toFixed(2)}s both,phaseOut ${FADE}s var(--ease) ${end.toFixed(2)}s forwards`;
+
+    const iconInOut = (start, end) =>
+      `animation:iconIn .8s var(--ease) ${start.toFixed(2)}s both,iconOut .7s var(--ease) ${end.toFixed(2)}s forwards`;
+
+    // Hands slide in (0.2–1.8s) and the ball settles, then each phrase
+    // holds for 4.5s with a short gap between them.
+    const HOLD = 4.5, GAP = 0.6;
+    const p1 = 2.2, p2 = p1 + FADE + HOLD + GAP, p3 = p2 + FADE + HOLD + GAP;
+    const p3End = p3 + FADE + HOLD;
+    // A couple of quiet seconds with only the ball before the fortune.
+    const fortuneIn = p3End + FADE + 2.2;
+    // Fortune and advice are written onto the ball word by word, the same
+    // rise-out-of-blur the questionnaire captions use. The label lands
+    // first, then each word follows at WORD_STEP; reading time is counted
+    // from the moment the last word has settled.
+    const WORD_STEP = 0.2, WORD_LEAD = 0.6, WORD_SETTLE = 0.9;
+    const wordList = (text, start) => {
+      const list = String(text || "").trim().split(/\s+/).filter(Boolean);
+      return list.map((w, i) => ({
+        text: w + (i < list.length - 1 ? " " : ""),
+        delay: (start + WORD_LEAD + i * WORD_STEP).toFixed(2) + "s"
+      }));
+    };
+    const revealTime = t => WORD_LEAD + Math.max(0, words(t) - 1) * WORD_STEP + WORD_SETTLE;
+    const fortuneOut = fortuneIn + revealTime(reading.fortuneText) + readTime(reading.fortuneText, 7, 18);
+    const adviceIn = fortuneOut + FADE + 0.6;
+    const btnIn = adviceIn + revealTime(reading.advice) + readTime(reading.advice, 4, 9);
+    this._fortuneTimes = { p1, p2, p3, fortuneIn, adviceIn };
+
+    return {
+      phase1Chars: this.orbitChars("Taking in quiz results"),
+      phase2Chars: this.orbitChars("Taking in behavior results"),
+      phase3Chars: this.orbitChars("Taking in the meaning of the cards"),
+      // Each picture comes in just after its phrase starts orbiting and
+      // leaves just before the phrase does, so only one is ever on the ball.
+      icon1Style: iconInOut(p1 + 0.3, p1 + FADE + HOLD - 0.4),
+      icon2Style: iconInOut(p2 + 0.3, p2 + FADE + HOLD - 0.4),
+      icon3Style: iconInOut(p3 + 0.3, p3End - 0.4),
+      phase1Style: inOut(p1, p1 + FADE + HOLD),
+      phase2Style: inOut(p2, p2 + FADE + HOLD),
+      phase3Style: inOut(p3, p3End),
+      fortuneWords: wordList(reading.fortuneText, fortuneIn),
+      adviceWords: wordList(reading.advice, adviceIn),
+      fortuneTextStyle: "position:absolute;left:15%;width:70%;top:45%;height:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;" + `animation:phaseIn .5s var(--ease) ${fortuneIn.toFixed(2)}s both,phaseOut ${FADE}s var(--ease) ${fortuneOut.toFixed(2)}s forwards`,
+      adviceTextStyle: `position:absolute;left:15%;width:70%;top:45%;height:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;animation:phaseIn .5s var(--ease) ${adviceIn.toFixed(2)}s both`,
+      fortuneBtnStyle: `margin-top:30px;opacity:0;visibility:hidden;animation:btnReveal .7s var(--ease) ${btnIn.toFixed(2)}s both`
+    };
+  }
+
+  // ===== AI handoff seam =====
+  // Everything below exists so a real generative model can be dropped in
+  // later without touching anything above (the quiz, scoring, camera/mic
+  // capture) or anything downstream (the screens that just read
+  // s.reading.fortuneText / s.reading.advice). Per the project's fortune-
+  // generation guidelines, this is the exact instruction set the real model
+  // should run under once it's wired up — kept here as a single source of
+  // truth rather than re-derived by whoever implements the API call.
+  AI_SYSTEM_PROMPT = `You are generating a short tarot-style fortune and a
+matching piece of advice for a participant in a personality-based
+fortune-telling experience.
+
+You will receive:
+- Their assigned personality archetype and its base fortune.
+- Their raw answers (1-5) to 8 scenario questions. Questions 1-4 are
+  self-reported personalization signals only; questions 5-8 already decided
+  the archetype and should not be re-scored.
+- Behavioural observation scores (1-3), ONLY for categories the camera/mic
+  actually captured. A category missing from this object was never observed
+  — do not assume a neutral or default value for it.
+- Three drawn cards, each with a short theme.
+- A weighting guide: quiz inputs should influence roughly 70% of the
+  reading, behavioural observations roughly 30%.
+
+Rules:
+1. Combine whatever behavioural categories are present rather than letting
+   one define the whole reading.
+2. Behavioural observations must never override what the quiz/archetype
+   established, and must never be stated as explicit scores or numbers in
+   the fortune's wording — only as tone, pacing, and theme.
+3. Body language and vocal cues are clues, not definitive claims about the
+   participant's emotions or personality.
+4. Weave in the drawn cards' themes; the fortune should read as applying to
+   them, not as a generic archetype blurb.
+5. Keep the fortune to 2-4 sentences and the advice to one sentence.`;
+
+  // Shapes the exact handoff object described above. This is the contract a
+  // real API call should receive as-is; nothing upstream of this function
+  // needs to change when that call is implemented.
+  buildReadingContext(archetype, responses, behav){
+    const quizResponses = {};
+    this.QUIZ.forEach((q, i) => { quizResponses["q" + (i + 1)] = responses[i]; });
+    const behaviorScores = {};
+    if (behav) {
+      Object.keys(behav).forEach(key => {
+        const score = behav[key];
+        if (score !== null && score !== undefined) behaviorScores[key] = score;
+      });
+    }
+    return {
+      archetype: { key: archetype.key, name: archetype.name, baseFortune: archetype.fortune, advice: archetype.advice },
+      quizResponses,
+      behaviorScores,
+      weighting: { quiz: 0.7, behavior: 0.3 },
+      cards: this.CARDS.map(c => ({ name: c.name, theme: c.theme }))
+    };
+  }
+
+  // The real seam. Today this runs the same rule-based logic the prototype
+  // always had (fast, offline, no API key needed) so the experience works
+  // without a camera or a backend. Swapping in a real model later means
+  // replacing just this function's body with a call to whatever endpoint
+  // sends AI_SYSTEM_PROMPT + context and returns { fortuneText, advice } —
+  // every call site already just reads the two fields below.
+  generateReading(context){
+    const parts = [context.archetype.baseFortune];
+    const personal = this.personalizationSentence(
+      [context.quizResponses.q1, context.quizResponses.q2, context.quizResponses.q3, context.quizResponses.q4]
+    );
+    if (personal) parts.push(personal);
+    this.behaviorThemes(context.behaviorScores).forEach(theme => parts.push(theme));
+    return {
+      fortuneText: parts.join(" "),
+      advice: context.archetype.advice
+    };
+  }
+
+  _warmVoices(synth){
+    if (this._voicesWarmed || !synth || !synth.getVoices) return;
+    this._voicesWarmed = true;
+    try { synth.getVoices(); } catch (e) {}
+  }
+
+  _getFemaleVoice(synth){
+    if (this._femaleVoice !== undefined) return this._femaleVoice;
+    const voices = synth.getVoices ? synth.getVoices() : [];
+    if (!voices.length) {
+      if (!this._voiceListenerAdded && "onvoiceschanged" in synth) {
+        this._voiceListenerAdded = true;
+        synth.onvoiceschanged = () => { this._femaleVoice = undefined; };
+      }
+      return null;
+    }
+    const hints = ["female","samantha","victoria","karen","moira","tessa","fiona","susan","allison","ava","serena","zira","hazel","salli","joanna","kendra","kimberly","ivy","emma","amy","catherine","shelley","monica","paulina"];
+    let found = voices.find(v => /female/i.test(v.name));
+    if (!found) found = voices.find(v => hints.some(h => v.name.toLowerCase().includes(h)));
+    // Last resort: avoid known-male names rather than risk a male default.
+    if (!found) {
+      const maleHints = ["male","david","daniel","alex","fred","george","james","mark","tom","oliver","aaron","nathan","rishi"];
+      found = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en") && !maleHints.some(h => v.name.toLowerCase().includes(h)));
+    }
+    this._femaleVoice = found || null;
+    return this._femaleVoice;
+  }
+
+  // ===== Lip sync =====
+  // Three mouth frames: "rest" (closed smile), "open" (round, open
+  // vowels: a, o, u, w) and "teeth" (smile showing teeth: e, i, y and the
+  // tongue/teeth consonants). m, b and p close the lips. Each spoken word
+  // is turned into a short run of frames from its letters and played out
+  // across the time she takes to say it, so the mouth follows the word
+  // instead of flapping on a fixed beat.
+  VISEME = (() => {
+    const m = {};
+    "aouw".split("").forEach(c => m[c] = "open");
+    "eiycdgjknrstxzfvlhq".split("").forEach(c => m[c] = "teeth");
+    "mbp".split("").forEach(c => m[c] = "rest");
+    return m;
+  })();
+
+  _setMouth(frame){
+    if (this.state.mouth !== frame) this.setState({ mouth: frame });
+  }
+
+  _stopMouth(){
+    if (this._mouthTimers) this._mouthTimers.forEach(t => clearTimeout(t));
+    this._mouthTimers = [];
+  }
+
+  _mouthWord(word){
+    this._stopMouth();
+    const letters = String(word || "").toLowerCase().replace(/[^a-z]/g, "").split("");
+    if (!letters.length) return;
+    // Collapse runs of the same shape into one timed frame.
+    const runs = [];
+    letters.forEach(ch => {
+      const f = this.VISEME[ch] || "teeth";
+      if (runs.length && runs[runs.length - 1].f === f) runs[runs.length - 1].n += 1;
+      else runs.push({ f, n: 1 });
+    });
+    // A word that never opens (like "mm") still shows one open beat.
+    if (!runs.some(r => r.f !== "rest")) runs.unshift({ f: "teeth", n: 1 });
+    // Roughly how long she takes on this word at her speaking rate.
+    const total = Math.min(560, Math.max(170, letters.length * 68));
+    const perLetter = total / letters.length;
+    let at = 0;
+    runs.forEach(r => {
+      const dur = Math.max(55, r.n * perLetter);
+      this._mouthTimers.push(setTimeout(() => this._setMouth(r.f), at));
+      at += dur;
+    });
+    // Lips meet briefly between words.
+    this._mouthTimers.push(setTimeout(() => this._setMouth("rest"), at));
+  }
+
+  speakQuestion(text, onDone){
+    // Captions reveal one word at a time, each word fading and lifting in
+    // (the same "wordIn" language used across the rest of the app), synced
+    // to real speech-boundary events when the browser supports them, with a
+    // steady per-word fallback timer otherwise. An optional onDone callback
+    // fires once, right when she actually finishes speaking (or the
+    // fallback timer decides she has), so a caller can chain the next
+    // beat of a scene to her actual pacing instead of a guessed delay.
+    if (this._talkTimer) { clearTimeout(this._talkTimer); this._talkTimer = null; }
+    if (this._captionTimer) { clearInterval(this._captionTimer); this._captionTimer = null; }
+    if (this._fallbackTimer) { clearInterval(this._fallbackTimer); this._fallbackTimer = null; }
+    const token = (this._speechToken = this._speechToken + 1);
+    this.setState({ talking: true, captionWordIdx: -1 });
+
+    const words = text.split(/\s+/).filter(Boolean);
+    let searchFrom = 0;
+    const wordOffsets = words.map(w => {
+      const idx = text.indexOf(w, searchFrom);
+      const start = idx >= 0 ? idx : searchFrom;
+      searchFrom = start + w.length;
+      return start;
+    });
+
+    const setWordIdx = (i) => {
+      if (this._speechToken !== token) return;
+      const clamped = Math.max(-1, Math.min(words.length - 1, i));
+      if (clamped !== this.state.captionWordIdx) {
+        this.setState({ captionWordIdx: clamped });
+        if (clamped >= 0) this._mouthWord(words[clamped]);
+      }
+    };
+    const advanceToOffset = (charIndex) => {
+      let idx = 0;
+      for (let i = 0; i < wordOffsets.length; i++) { if (charIndex >= wordOffsets[i]) idx = i; }
+      setWordIdx(idx);
+    };
+
+    let boundaryFired = false;
+    const startFallback = (msPerWord) => {
+      const start = Date.now();
+      this._fallbackTimer = setInterval(() => {
+        if (this._speechToken !== token || boundaryFired) {
+          clearInterval(this._fallbackTimer); this._fallbackTimer = null;
+          return;
+        }
+        const i = Math.floor((Date.now() - start) / msPerWord);
+        if (i >= words.length - 1) {
+          setWordIdx(words.length - 1);
+          clearInterval(this._fallbackTimer); this._fallbackTimer = null;
+          return;
+        }
+        setWordIdx(i);
+      }, 60);
+    };
+
+    let doneFired = false;
+    const finish = () => {
+      if (this._speechToken === token) {
+        if (this._fallbackTimer) { clearInterval(this._fallbackTimer); this._fallbackTimer = null; }
+        this._stopMouth();
+        this.setState({ talking: false, captionWordIdx: words.length - 1, mouth: "rest" });
+        if (onDone && !doneFired) { doneFired = true; onDone(); }
+      }
+    };
+    const synth = (typeof window !== "undefined") ? window.speechSynthesis : null;
+    if (synth) {
+      this._warmVoices(synth);
+      const trySpeak = (attempt) => {
+        if (this._speechToken !== token) return;
+        const voice = this._getFemaleVoice(synth);
+        if (!voice && attempt < 5) {
+          setTimeout(() => trySpeak(attempt + 1), 150);
+          return;
+        }
+        try {
+          synth.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.rate = 0.92;
+          utter.pitch = 1.18;
+          if (voice) utter.voice = voice;
+          utter.onboundary = (e) => {
+            if (this._speechToken !== token) return;
+            boundaryFired = true;
+            if (this._fallbackTimer) { clearInterval(this._fallbackTimer); this._fallbackTimer = null; }
+            advanceToOffset(typeof e.charIndex === "number" ? e.charIndex : 0);
+          };
+          utter.onend = finish;
+          utter.onerror = finish;
+          synth.speak(utter);
+          // Give real boundary events a brief head start; if none show up,
+          // the voice doesn't support them, so switch to the steady
+          // per-word fallback instead of leaving captions blank.
+          setTimeout(() => {
+            if (this._speechToken === token && !boundaryFired) startFallback(260 / Math.max(0.5, utter.rate));
+          }, 500);
+        } catch (e) {
+          startFallback(280);
+          this._talkTimer = setTimeout(finish, Math.max(1600, words.length * 280));
+        }
+      };
+      trySpeak(0);
+      return;
+    }
+    startFallback(280);
+    this._talkTimer = setTimeout(finish, Math.max(1600, words.length * 280));
+  }
+
+  CONSENT_INTRO = "Welcome. I'm glad you came. We'll go through a few questions, then you'll pull three cards and I'll tell you what they mean. While we talk, I'll be watching through your camera and listening through your microphone, just to notice how you move and speak. Nothing is recorded, and it's gone the moment we finish. Do I have your permission?";
+  NAME_INTRO = "Let's get to know you, shall we? What's your name?";
+  THANKS_LINE_1 = "Thank you for sharing with me. I can see you clearly now.";
+  THANKS_LINE_2 = "Now, see what I see.";
+
+  QUIZ = [
+    { category: "Social awareness", prompt: "You are catching up with a close friend. What do you notice?", options: [
+      "The funny story they're telling me", "The words they're using", "Their mood", "Their facial expressions", "Tiny changes in body language"
+    ]},
+    { category: "Self-presentation", prompt: "You are going out for lunch. What will you wear?", options: [
+      "Whatever I pull first, I'm lazy.", "Comfy clothes. Maybe sweat pants.", "A simple outfit that's effortless.", "A planned outfit.", "A carefully curated outfit with accessories"
+    ]},
+    { category: "Speaking speed", prompt: "You tell your close friend exciting news. What happens?", options: [
+      "I tell the story slowly, keeping in all the details.", "I slow down to emphasize the important parts.", "I tell the story how I normally would speak.", "Most of my words come out too fast. Oops!", "I talk so fast I can barely breathe!"
+    ]},
+    { category: "Speaking volume", prompt: "You tell a funny story at a social event. How does it go?", options: [
+      "I don't notice my volume as I'm focused on the story.", "I talk quieter if someone points it out.", "I notice parts where I am loud.", "When I notice people around me, I talk quieter.", "I am always aware of my volume."
+    ]},
+    { category: "Extroversion / introversion", prompt: "You spent hours at the bar. What is next?", options: [
+      "Go home to sleep. Goodnight.", "Leave when my friend leaves", "Stay a bit longer", "Go find more people to talk to", "Ask where the after party is at"
+    ]},
+    { category: "Passive vs. assertive", prompt: "Your friends can't decide on where to eat. What do you do?", options: [
+      "Wait for someone to choose", "Ask for someone else's idea", "Suggest an idea", "Convince them of your idea", "Force everyone to agree on a place"
+    ]},
+    { category: "Thinking vs. feeling", prompt: "You are picking a gift for a loved one. What is important?", options: [
+      "Giving something sensible, like a gift card or money.", "Finding something they'll actually use.", "Getting something functional and meaningful.", "Picking something they once said they wanted.", "Gifting them something new with a deep meaning."
+    ]},
+    { category: "Judging vs. perceiving", prompt: "You have a trip coming up. What do you do?", options: [
+      "Just follow the vibes, day by day.", "I know some spots I might visit.", "My days are roughly planned out.", "I have all the important things booked.", "Everything's researched and booked; a full itinerary by the hour!"
+    ]}
+  ];
+
+  PERSONALIZATION = [
+    { high: "A small gesture or expression may tell you more than words do right now.", low: "A fresh perspective may be closer than you think, found in something small you haven't noticed yet." },
+    { high: "How you present yourself may open a door you didn't expect.", low: "There's ease in how you move through the world right now, and it is serving you well." },
+    { high: "Your enthusiasm is contagious. It may carry a new opportunity further than you expect.", low: "Taking your time with this is the right call. A thoughtful pace leads to the better outcome." },
+    { high: "You are finding your voice, and it is starting to carry further than before.", low: "Speaking with intention, even quietly, is reaching the people who matter most." }
+  ];
+
+  ARCHETYPES = [
+    { key: "wildcard", name: "The Wild Card", traits: "Extroverted, assertive, spontaneous.", desc: "Bold, adventurous, energetic, and willing to take risks.", fortune: "An unexpected opportunity is approaching. Your willingness to take the first step may lead you somewhere exciting.", advice: "Say yes to the thing that scares you a little. That's usually the right one." },
+    { key: "wandering", name: "The Wandering Mind", traits: "Feeling-oriented, spontaneous, reflective.", desc: "Imaginative, sensitive, creative, and open-minded.", fortune: "Something you've been quietly hoping for may begin to take shape. Trust your creativity.", advice: "Give the idea room before you judge it. Not every plan needs a deadline yet." },
+    { key: "curious", name: "The Curious Soul", traits: "Introverted, observant, thoughtful.", desc: "Intuitive, analytical, reflective, and detail-oriented.", fortune: "A small detail others overlook may reveal an important answer. Pay attention to what isn't being said.", advice: "Trust the detail you noticed, even if no one else mentions it." },
+    { key: "planner", name: "The Game Planner", traits: "Structured, practical, assertive.", desc: "Organized, determined, logical, and strategic.", fortune: "A plan you've been building is closer to taking shape than you realize. A small change could unlock progress.", advice: "Take the next concrete step today. Momentum matters more than a perfect plan." },
+    { key: "comfort", name: "The Comfort Person", traits: "Feeling-oriented, socially attentive, reserved.", desc: "Empathic, loyal, supportive, and considerate.", fortune: "A meaningful connection may grow stronger. Someone may appreciate your presence more than you know.", advice: "Reach out first. The connection you're thinking of is worth the effort." }
+  ];
+
+  BEHAVIOR_META = {
+    bodyMovement: { label: "Body movement", words: ["calm and reflective", "grounded", "dynamic and adventurous"] },
+    handMovements: { label: "Hand movements", words: ["straightforward", "descriptive", "expressive"] },
+    facialExpressiveness: { label: "Facial expressiveness", words: ["subtle", "conversational", "playful"] },
+    speakingSpeed: { label: "Speaking speed", words: ["thoughtful", "natural", "energetic"] },
+    speakingVolume: { label: "Speaking volume", words: ["gentle", "warm", "bold"] },
+    tone: { label: "Tone", words: ["steady", "expressive", "engaging"] },
+    responseSpeed: { label: "Response speed", words: ["patience", "balance", "action"] }
+  };
+
+  // What each archetype's self-image implicitly "claims" about these same
+  // seven traits, as a 1-3 level — read off the archetype's own traits/desc
+  // copy above (e.g. "Introverted, observant, thoughtful" claims low on
+  // every axis; "Extroverted, assertive, spontaneous" claims high on all of
+  // them). This is what the "How I read you" row compares the sensor
+  // reading against: the type the quiz says you are vs. what the camera and
+  // mic actually picked up.
+  // PRD section 6.3 (what was observed, short form for the 3-step scale)
+  // and section 6.4 (how that level shapes the fortune's wording).
+  OBS_META = {
+    bodyMovement:         { seen: ["Still", "Small", "Many"],           effect: ["Calm, reflective wording", "Grounded wording", "Dynamic, adventurous wording"] },
+    handMovements:        { seen: ["Minimal", "Small", "Expressive"],   effect: ["Straightforward language", "Descriptive language", "Expressive language"] },
+    facialExpressiveness: { seen: ["Minimal", "Some", "Many"],  effect: ["Subtle wording", "Conversational wording", "Playful wording"] },
+    speakingSpeed:        { seen: ["Slow", "Average", "Fast"],          effect: ["Thoughtful delivery", "Natural delivery", "Energetic delivery"] },
+    speakingVolume:       { seen: ["Quiet", "Moderate", "Loud"],        effect: ["Gentle tone", "Warm tone", "Bold tone"] },
+    tone:                 { seen: ["Steady", "Some variety", "Varied"], effect: ["Steady tone", "Expressive tone", "Engaging tone"] },
+    responseSpeed:        { seen: ["Slow", "Moderate", "Fast"],         effect: ["Themes of patience", "Themes of balance", "Themes of action"] }
+  };
+
+  BEHAVIOR_CLAIM = {
+    wildcard:   { bodyMovement: 3, handMovements: 3, facialExpressiveness: 3, speakingSpeed: 3, speakingVolume: 3, tone: 3, responseSpeed: 3 },
+    wandering:  { bodyMovement: 2, handMovements: 2, facialExpressiveness: 2, speakingSpeed: 2, speakingVolume: 2, tone: 2, responseSpeed: 2 },
+    curious:    { bodyMovement: 1, handMovements: 1, facialExpressiveness: 1, speakingSpeed: 1, speakingVolume: 1, tone: 1, responseSpeed: 1 },
+    planner:    { bodyMovement: 2, handMovements: 2, facialExpressiveness: 1, speakingSpeed: 2, speakingVolume: 2, tone: 2, responseSpeed: 3 },
+    comfort:    { bodyMovement: 1, handMovements: 2, facialExpressiveness: 2, speakingSpeed: 1, speakingVolume: 1, tone: 2, responseSpeed: 1 }
+  };
+
+  // Where a dot sits on the Low–High track for a 1/2/3 level.
+  LEVEL_PCT = { 1: 16, 2: 50, 3: 84 };
+
+  STAR_POS = [
+    { left: 19.9, top: 40.9 },
+    { left: 30.1, top: 26.8 },
+    { left: 38.7, top: 17.3 },
+    { left: 48.9, top: 12.1 },
+    { left: 58.4, top: 16.4 },
+    { left: 68.1, top: 26.4 },
+    { left: 75.1, top: 35.2 },
+    { left: 80.4, top: 43.7 }
+  ];
+
+  CARD_LABELS = ["Past", "Present", "Future"];
+
+  // ===== DEV TOOLS (temporary — remove before shipping) =====
+  SCREEN_ORDER = ["welcome","approach","consent","name","questions","draw","flip","thanks","readingIntro","fortune","reveal","type"];
+
+  devSkipTo(screen){
+    this._speechToken += 1;
+    if (this._captionTimer) { clearInterval(this._captionTimer); this._captionTimer = null; }
+    if (this._fallbackTimer) { clearInterval(this._fallbackTimer); this._fallbackTimer = null; }
+    if (this._talkTimer) { clearTimeout(this._talkTimer); this._talkTimer = null; }
+    const synth = (typeof window !== "undefined") ? window.speechSynthesis : null;
+    if (synth) { try { synth.cancel(); } catch (e) {} }
+    const s = this.state;
+    // Preview-only sample answers for any question not yet answered, so
+    // jumping ahead shows a realistic spread of scores instead of a 5-way tie.
+    const DEV_SAMPLE = [4, 3, 4, 3, 5, 4, 3, 2];
+    const responses = s.responses.map((r, i) => (r === null ? DEV_SAMPLE[i] : r));
+    const patch = { screen, talking: false, responses, ballZooming: false };
+    if (["readingIntro","fortune","reveal","type"].includes(screen) && !s.archetypeKey) {
+      const archInfo = this.computeArchetype(responses);
+      const archetype = this.ARCHETYPES.find(a => a.key === archInfo.winnerKey) || this.ARCHETYPES[0];
+      const behav = s.behav || { bodyMovement: 3, handMovements: 2, facialExpressiveness: 3, speakingSpeed: 3, speakingVolume: 2, tone: null, responseSpeed: 1 };
+      patch.archetypeScores = archInfo.scores;
+      patch.archetypeKey = archInfo.winnerKey;
+      patch.behav = behav;
+      patch.reading = this.generateReading(this.buildReadingContext(archetype, responses, behav));
+    }
+    if (screen === "draw" && s.screen !== "draw") patch.cardStep = 0;
+    if (screen === "flip" && s.screen !== "flip") patch.flipIdx = 0;
+    if (screen === "thanks" && s.screen !== "thanks") { patch.thanksStep = 0; patch.ballVisible = false; }
+    if (screen === "readingIntro" && s.screen !== "readingIntro") patch.synthesisButtonVisible = true;
+    this.setState(patch);
+  }
+  // ===== /DEV TOOLS =====
+
+  // `text` stays the full flavor copy shown during the flip reveal. `theme`
+  // is the short tag that feeds the fortune-generation handoff — the PRD
+  // calls this the card's "main theme"; it's deliberately shorter than the
+  // flavor text so an AI prompt isn't quoting a paragraph back at itself.
+  CARDS = [
+    { label: "Past", rank: "3", suitChar: "♦", suitColor: "#b23b3b", name: "3 of Diamonds", theme: "financial indecision, a past conflict met head-on", text: "In your past, the 3 of Diamonds speaks of financial indecision, possible legal conflicts. A question of money, work or worth left its mark on you. You probably met this head on." },
+    { label: "Present", rank: "10", suitChar: "♠", suitColor: "#1b1621", name: "10 of Spades", theme: "an ending that clears the way", text: "Right now, the 10 of Spades marks an ending that clears the way. Something you carried for a long time is finishing, and what comes after is lighter than you expect." },
+    { label: "Future", rank: "A", suitChar: "♥", suitColor: "#b23b3b", name: "Ace of Hearts", theme: "a new beginning in feeling", text: "Ahead of you, the Ace of Hearts is a new beginning in feeling: an opening, a fresh connection, or an old one made new. Say yes before you talk yourself out of it." }
+  ];
+
+  renderVals(){
+    const s = this.state;
+    const screen = s.screen;
+
+    let pct = 4;
+    if (screen === "welcome") pct = 4;
+    else if (screen === "approach") pct = 9;
+    else if (screen === "consent") pct = 14;
+    else if (screen === "name") pct = 22;
+    else if (screen === "questions") pct = 28 + (s.qIdx / 8) * 30;
+    else if (screen === "draw") pct = 60 + (s.cardStep / 3) * 12;
+    else if (screen === "flip") pct = 74 + (s.flipIdx / 3) * 10;
+    else if (screen === "thanks") pct = 85;
+    else if (screen === "readingIntro") pct = 87;
+    else if (screen === "fortune") pct = 90;
+    else if (screen === "reveal") pct = 97;
+    else if (screen === "type") pct = 99;
+
+    const currentQuestion = this.QUIZ[Math.min(s.qIdx, 7)];
+    const captionSourceText = screen === "consent" ? this.CONSENT_INTRO
+      : (screen === "name" ? this.NAME_INTRO
+      : (screen === "thanks" ? (s.thanksStep === 0 ? this.THANKS_LINE_1 : this.THANKS_LINE_2)
+      : currentQuestion.prompt));
+    const captionAllWords = captionSourceText.split(/\s+/).filter(Boolean);
+    const captionWordCount = Math.max(0, Math.min(s.captionWordIdx + 1, captionAllWords.length));
+    const captionWords = captionAllWords.slice(0, captionWordCount).map((w, i) => ({
+      text: w + (i < captionAllWords.length - 1 ? " " : "")
+    }));
+    const choicesOpacity = s.talking ? 0 : 1;
+    const choicesPointerEvents = s.talking ? "none" : "auto";
+    const qOptions = currentQuestion.options.map((text, i) => ({
+      text,
+      pick: () => {
+        const value = i + 1;
+        const responses = s.responses.slice();
+        responses[s.qIdx] = value;
+        this.recordResponseTime();
+        if (s.qIdx < 7) {
+          const nextIdx = s.qIdx + 1;
+          this.setState({ responses, qIdx: nextIdx });
+          this.speakQuestion(this.QUIZ[nextIdx].prompt);
+        } else {
+          // Camera/mic keep running through the card pull and flip — synthesis
+          // and the archetype reveal happen only after the cards are drawn.
+          this.setState({ responses, qIdx: 8 });
+          setTimeout(() => {
+            this.setState({ wiping: true });
+            setTimeout(() => {
+              this.setState({ screen: "draw", cardStep: 0 });
+              // Her hands are already there, held together at centre, the
+              // instant this screen appears — they just begin parting
+              // toward the corners. The narration is timed to land while
+              // that parting motion is underway.
+              setTimeout(() => {
+                this.speakQuestion("Draw a card from the deck and lay it face up under the camera.");
+              }, 1100);
+            }, 600);
+            setTimeout(() => { this.setState({ wiping: false }); }, 1200);
+          }, 300);
+        }
+      }
+    }));
+
+    const archetype = this.ARCHETYPES.find(a => a.key === s.archetypeKey) || this.ARCHETYPES[0];
+    const scoreVals = s.archetypeScores ? this.ARCHETYPES.map(a => s.archetypeScores[a.key]) : [0,0,0,0,0];
+    const scoreMin = Math.min(...scoreVals), scoreMax = Math.max(...scoreVals);
+    const scoreRange = Math.max(0.0001, scoreMax - scoreMin);
+    const archetypeRows = this.ARCHETYPES.map(a => {
+      const raw = s.archetypeScores ? s.archetypeScores[a.key] : 0;
+      const isWinner = a.key === s.archetypeKey;
+      const t = (raw - scoreMin) / scoreRange;
+      return {
+        name: a.name,
+        short: a.name.replace(/^The\s+/, ""),
+        size: Math.round(isWinner ? 112 : 56 + t * 44),
+        signed: (raw > 0 ? "+" : raw < 0 ? "−" : "") + Math.abs(raw).toFixed(1),
+        cls: isWinner ? "win" : "",
+        delay: (260 + this.ARCHETYPES.indexOf(a) * 90) + "ms",
+        pct: Math.max(4, ((raw - scoreMin) / scoreRange) * 100),
+        scoreLabel: raw.toFixed(1),
+        weight: isWinner ? 600 : 400,
+        color: isWinner ? "var(--ink)" : "var(--muted)",
+        dotColor: isWinner ? "var(--copper)" : "#5a5560"
+      };
+    });
+
+    // "You said" is read off the quiz-winning archetype's own self-image
+    // (BEHAVIOR_CLAIM); "I saw" is the sensor reading from finalizeBehavior.
+    // Same level on both = Agrees; any other level = Disagrees; no sensor
+    // reading at all (camera/mic declined) = Not captured, and only the
+    // "You said" dot is drawn.
+    const behaviorOrder = ["bodyMovement","handMovements","facialExpressiveness","speakingSpeed","speakingVolume","tone","responseSpeed"];
+    const claimProfile = this.BEHAVIOR_CLAIM[s.archetypeKey] || this.BEHAVIOR_CLAIM.wandering;
+    const behaviorRows = behaviorOrder.map(key => {
+      const meta = this.BEHAVIOR_META[key];
+      const saidLevel = claimProfile[key];
+      const sawLevel = s.behav ? s.behav[key] : null;
+      const hasSaw = !!sawLevel;
+      const saidPct = this.LEVEL_PCT[saidLevel];
+      const sawPct = hasSaw ? this.LEVEL_PCT[sawLevel] : null;
+      const agrees = hasSaw && sawLevel === saidLevel;
+      return {
+        label: meta.label,
+        sub: hasSaw ? meta.words[sawLevel - 1] : meta.words[saidLevel - 1],
+        saidPct,
+        hasSaw,
+        sawPct: hasSaw ? sawPct : 0,
+        hasLink: hasSaw && sawPct !== saidPct,
+        linkLeft: hasSaw ? Math.min(saidPct, sawPct) : 0,
+        linkWidth: hasSaw ? Math.abs(sawPct - saidPct) : 0,
+        verdict: hasSaw ? (agrees ? "Agrees" : "Disagrees") : "Not captured",
+        verdictCls: hasSaw ? (agrees ? "agree" : "disagree") : "unknown"
+      };
+    });
+
+    // Behavioural reveal rows. "Used most" marks the same two categories
+    // behaviorThemes() picks for the fortune text (furthest from moderate,
+    // ties in category order), so the tag points at something real.
+    const obsOrder = ["bodyMovement","handMovements","facialExpressiveness","speakingSpeed","speakingVolume","tone","responseSpeed"];
+    const obsLabels = { facialExpressiveness: "Facial expression" };
+    const obsPresent = obsOrder
+      .map(key => ({ key, score: s.behav ? s.behav[key] : null }))
+      .filter(e => e.score !== null && e.score !== undefined);
+    const obsUsed = new Set(
+      obsPresent.slice().sort((x, y) => Math.abs(y.score - 2) - Math.abs(x.score - 2)).slice(0, 2).map(e => e.key)
+    );
+    const obsRows = obsOrder.map(key => {
+      const om = this.OBS_META[key];
+      const lvl = s.behav ? s.behav[key] : null;
+      const has = lvl !== null && lvl !== undefined;
+      const label = obsLabels[key] || this.BEHAVIOR_META[key].label;
+      const used = has && obsUsed.has(key);
+      return {
+        label,
+        cls: !has ? "off" : (used ? "used" : ""),
+        c1: has && lvl === 1 ? "on" : "", t1: has && lvl === 1 ? om.seen[0] : "",
+        c2: has && lvl === 2 ? "on" : "", t2: has && lvl === 2 ? om.seen[1] : "",
+        c3: has && lvl === 3 ? "on" : "", t3: has && lvl === 3 ? om.seen[2] : "",
+        arrow: has ? "→" : "–",
+        effect: has ? om.effect[lvl - 1] : "Not picked up, left out",
+        used,
+        aria: has ? `${label}: ${["low","moderate","high"][lvl - 1]}, ${om.seen[lvl - 1].toLowerCase()}` : `${label}: not picked up`
+      };
+    });
+    const obsAny = obsPresent.length > 0;
+
+    const cardTabs = this.CARD_LABELS.map((label, i) => ({
+      label,
+      color: i <= s.cardStep ? "#e39a6f" : "#9a948f",
+      fill: i < s.cardStep ? "#e39a6f" : "transparent",
+      weight: i === s.cardStep ? 500 : 400
+    }));
+
+    // Draw screen: one literal card element per real card (Past/Present/
+    // Future), each kept the same DOM node across renders so its transform
+    // transitions smoothly. With exactly 3 cards this is a circular
+    // carousel, not a receding stack: whichever card is active sits center
+    // and large; the next card in the cycle sits small on the right; the
+    // one before it sits small on the left. Once the cycle reaches Future,
+    // Past is "next" again and wraps around to the right instead of piling
+    // up on the left.
+    const rightIdx = (s.cardStep + 1) % 3;
+    const leftIdx = (s.cardStep + 2) % 3;
+    const cardTransform = (idx) => {
+      const done = idx < s.cardStep;
+      // The active card also lifts slightly (negative y) as it settles into
+      // center, echoing the lift-and-fade language used everywhere else.
+      if (idx === s.cardStep) return { x: 0, y: -10, scale: 1, opacity: 1, z: 5, active: true, done: false };
+      if (idx === rightIdx) return { x: 260, y: 0, scale: 0.6, opacity: 0.62, z: 2, active: false, done };
+      return { x: -260, y: 0, scale: 0.62, opacity: 0.78, z: 2, active: false, done };
+    };
+    const card0 = cardTransform(0);
+    const card1 = cardTransform(1);
+    const card2 = cardTransform(2);
+
+    // Flip screen: once a card is turned it becomes "active" until the next
+    // one turns. The active card lifts and scales up slightly (matching the
+    // reference site's exact values); any card that's been read already but
+    // isn't the active one dims back down rather than changing size.
+    const flipActiveIdx = s.flipIdx - 1;
+    const cards = this.CARDS.map((c, i) => {
+      const flipped = i < s.flipIdx;
+      const active = i === flipActiveIdx;
+      const dim = flipActiveIdx >= 0 && !active;
+      return {
+        label: c.label, rank: c.rank, suitChar: c.suitChar, suitColor: c.suitColor,
+        rot: flipped ? "rotateY(180deg)" : "rotateY(0deg)",
+        wrapTransform: active ? "scale(1.07) translateY(-14px)" : "scale(1) translateY(0)",
+        wrapOpacity: dim ? 0.45 : 1,
+        labelColor: active ? "var(--copper)" : "var(--muted)"
+      };
+    });
+
+    const activeCard = s.flipIdx > 0 ? this.CARDS[s.flipIdx - 1] : null;
+    const cardTextAllWords = activeCard ? activeCard.text.split(/\s+/).filter(Boolean) : [];
+    const cardTextWords = cardTextAllWords.map((w, i) => ({ text: w + (i < cardTextAllWords.length - 1 ? " " : ""), delay: (i * 28) + "ms" }));
+
+    // The fortune and advice are computed once, at the moment the archetype
+    // and behavioural observation are finalized (see generateReading / the
+    // AI handoff seam above) — not re-derived on every render. This is what
+    // lets that computation become a real async AI call later without
+    // renderVals itself changing.
+    const reading = s.reading || this.generateReading(this.buildReadingContext(archetype, s.responses, s.behav));
+
+    const backMap = { consent: "welcome", name: "consent", questions: "name", draw: "questions", flip: "draw", thanks: "flip", readingIntro: "thanks", fortune: "readingIntro", reveal: "fortune", type: "reveal" };
+
+    // ===== DEV TOOLS (temporary — remove before shipping) =====
+    const devScreens = this.SCREEN_ORDER.map(key => ({ value: key, label: key }));
+    const devSkipNext = () => {
+      const order = this.SCREEN_ORDER;
+      const i = order.indexOf(screen);
+      this.devSkipTo(order[Math.min(i + 1, order.length - 1)]);
+    };
+    const devJump = (e) => this.devSkipTo(e.target.value);
+    // ===== /DEV TOOLS =====
+
+    return {
+      progressPct: Math.min(100, pct),
+      showBack: screen !== "welcome" && screen !== "approach",
+      goBack: () => this.setState({ screen: backMap[screen] || "welcome" }),
+
+      devScreens,
+      devSkipNext,
+      devJump,
+
+      zoomCls: s.zooming ? " is-zooming" : "",
+
+      isWelcome: screen === "welcome",
+      isApproach: screen === "approach",
+      isConsent: screen === "consent",
+      isName: screen === "name",
+      isThanks: screen === "thanks",
+      showOracleRig: screen === "approach" || screen === "consent" || screen === "name" || screen === "thanks",
+      isQuestions: screen === "questions",
+      isDraw: screen === "draw",
+      isCardStep0: screen === "draw" && s.cardStep === 0,
+      isCardStep1: screen === "draw" && s.cardStep === 1,
+      isCardStep2: screen === "draw" && s.cardStep === 2,
+      isReadingIntro: screen === "readingIntro",
+      isFlip: screen === "flip",
+      isFlipActive0: flipActiveIdx === 0,
+      isFlipActive1: flipActiveIdx === 1,
+      isFlipActive2: flipActiveIdx === 2,
+      isFortune: screen === "fortune",
+      isReveal: screen === "reveal",
+      isType: screen === "type",
+      isCardFlow: screen === "draw" || screen === "readingIntro" || screen === "flip" || screen === "fortune" || screen === "reveal" || screen === "type",
+      showCardTableBg: (screen === "draw" || screen === "flip" || screen === "reveal" || screen === "type"),
+      isOracleBg: (screen === "readingIntro" || screen === "fortune"),
+      synthesisButtonVisible: s.synthesisButtonVisible,
+      wiping: s.wiping,
+      curtainWiping: s.curtainWiping,
+
+      go_consent: () => { this.setState({ screen: "consent" }); this.speakQuestion(this.CONSENT_INTRO); },
+      begin_reading: () => {
+        this.setState({ zooming: true });
+        setTimeout(() => {
+          this.setState({ screen: "approach", zooming: false });
+          setTimeout(() => {
+            this.setState({ screen: "consent" });
+            this.speakQuestion(this.CONSENT_INTRO);
+          }, 1400);
+        }, 1100);
+      },
+      consentWords: captionWords,
+      captionCursorCls: s.talking ? " is-typing" : "",
+      choicesOpacity,
+      choicesPointerEvents,
+      // There's no mode to pick anymore — speech recognition just starts
+      // quietly in the background the moment this screen opens (still a
+      // genuine user gesture, since it's inside the click handler that got
+      // us here), and the same field it would fill is the one you can type
+      // into directly. Typing stops it (see setName) so a stray word
+      // doesn't overwrite what was just typed.
+      go_name: () => { this.setState({ screen: "name" }); this.speakQuestion(this.NAME_INTRO); this._startNameRecognition(); },
+      go_name_with_sensors: () => { this.setState({ screen: "name", wantsSensors: true }); this.speakQuestion(this.NAME_INTRO); this._startNameRecognition(); },
+      go_name_without_sensors: () => { this.setState({ screen: "name", wantsSensors: false }); this.speakQuestion(this.NAME_INTRO); this._startNameRecognition(); },
+      go_questions: () => {
+        this._stopNameRecognition();
+        this.setState({ screen: "questions", qIdx: 0, responses: [null,null,null,null,null,null,null,null] });
+        this.speakQuestion(this.QUIZ[0].prompt);
+        if (s.wantsSensors) this.startSensors();
+      },
+      go_fortune: () => this.setState({ screen: "fortune" }),
+      musicOn: s.musicOn,
+      musicLabel: s.musicOn ? "Mute sound" : "Turn sound on",
+      toggle_music: () => {
+        const on = !this.state.musicOn;
+        this.setState({ musicOn: on });
+        if (on && !this._musicGain) this._startMusic();
+        else this._setMusicVolume(on);
+        if (this._sfxGain && this._musicCtx) this._sfxGain.gain.setValueAtTime(on ? 1 : 0, this._musicCtx.currentTime);
+      },
+      // The one curtain-wipe moment: the panels meet and hold fully closed
+      // from 36%-62% of their 1.8s animation (~650ms-1115ms), so the screen
+      // swaps at 900ms — comfortably inside that hold, not right at its
+      // edge — and is already waiting when they part again.
+      go_reveal: () => {
+        this.setState({ curtainWiping: true });
+        setTimeout(() => { this.setState({ screen: "reveal" }); }, 900);
+        setTimeout(() => { this.setState({ curtainWiping: false }); }, 1800);
+      },
+      go_type: () => this.setState({ screen: "type" }),
+      go_welcome: () => {
+        this.stopSensors();
+        this._stopNameRecognition();
+        this.setState({ screen: "welcome", qIdx: 0, cardStep: 0, flipIdx: 0, nameValue: "", responses: [null,null,null,null,null,null,null,null], archetypeKey: null, archetypeScores: null, behav: null, reading: null });
+      },
+
+      nameWords: captionWords,
+      thanksWords: captionWords,
+      ballVisible: s.ballVisible,
+      ballZooming: s.ballZooming,
+      nameValue: s.nameValue,
+      setName: (e) => { this._stopNameRecognition(); this.setState({ nameValue: e.target.value }); },
+
+      qPos: Math.min(s.qIdx + 1, 8),
+      qWords: captionWords,
+      qCategory: currentQuestion.category,
+      qOptions,
+      talkAnim: "none",
+      mouthRestOp: s.mouth === "rest" || !s.talking ? 1 : 0,
+      mouthOpenOp: s.talking && s.mouth === "open" ? 1 : 0,
+      mouthTeethOp: s.talking && s.mouth === "teeth" ? 1 : 0,
+      starDots: this.STAR_POS.map((pos, i) => ({
+        cls: i < s.qIdx ? "char-star is-done" : (i === s.qIdx ? "char-star is-current" : "char-star"),
+        left: pos.left,
+        top: pos.top
+      })),
+
+      archetypeName: archetype.name,
+      // The ring of text that wraps around the ball in actual 3D (not a
+      // flat circle spinning in the page's plane): each character gets a
+      // rotateY (its position around the ring) paired with a fixed
+      // translateZ out to the ring's radius, in the markup below — the
+      // standard carousel placement, and what makes the far side recede
+      // behind the ball and the near side swing in front, rather than
+      // letters sliding across the ball's surface like a flat decal.
+      // (An earlier attempt tried real SVG text along a circular path:
+      // textPath needs an href, and any href, SVG or not, gets silently
+      // stripped by this canvas's sandboxing; a plain {{binding}} placed
+      // as SVG text content never resolved either. Both are gone in
+      // favor of plain HTML spans, where bindings already work
+      // everywhere else in this app.) The name repeats (with a star
+      // between each pass) to fill the ring whether the winning name is
+      // short or long.
+      archetypeOrbitChars: (() => {
+        const unit = archetype.name + "   ✦   ";
+        // Letters need to sit close enough together to read as one word
+        // at a glance, not spaced out around the whole ring. Pack them at
+        // a fixed, tight angular step sized to this font/radius (so gaps
+        // stay small regardless of how many repeats that takes to close
+        // the circle), rather than dividing 360° evenly across however
+        // many characters happen to be in “two passes” of the name —
+        // that evenly-divided approach is what spread letters too far
+        // apart in the first place.
+        const stepDeg = 3.6;
+        const totalSlots = Math.round(360 / stepDeg);
+        let full = "";
+        while (full.length < totalSlots) full += unit;
+        const chars = full.slice(0, totalSlots).split("");
+        return chars.map((ch, i) => ({
+          ch: ch === " " ? " " : ch,
+          rotateDeg: (i * stepDeg).toFixed(1)
+        }));
+      })(),
+      archetypeDesc: archetype.desc,
+      ...this.fortuneSceneVals(reading),
+      archetypeFortuneText: reading.fortuneText,
+      archetypeAdvice: reading.advice,
+      archetypeRows,
+      behaviorRows,
+      obsRows,
+      obsWeightLabel: obsAny ? "30%" : "0%",
+      obsWeightColor: obsAny ? "var(--copper)" : "rgba(243,236,228,.08)",
+      obsWeightNote: obsAny
+        ? "What I noticed never changed your archetype. It only tuned how your fortune was worded."
+        : "The camera and microphone were off, so your fortune came from your answers alone.",
+
+      cardPos: s.cardStep + 1,
+      cardLabel: "Your " + this.CARD_LABELS[s.cardStep].toLowerCase(),
+      cardTabs,
+      card0X: card0.x, card0Y: card0.y, card0Scale: card0.scale, card0Opacity: card0.opacity, card0Z: card0.z,
+      card0Active: card0.active, card0Done: card0.done, card0Cls: card0.done ? "draw-slot-done" : "",
+      card1X: card1.x, card1Y: card1.y, card1Scale: card1.scale, card1Opacity: card1.opacity, card1Z: card1.z,
+      card1Active: card1.active, card1Done: card1.done, card1Cls: card1.done ? "draw-slot-done" : "",
+      card2X: card2.x, card2Y: card2.y, card2Scale: card2.scale, card2Opacity: card2.opacity, card2Z: card2.z,
+      card2Active: card2.active, card2Done: card2.done, card2Cls: card2.done ? "draw-slot-done" : "",
+      placeCard: () => {
+        if (s.cardStep < 2) this.setState({ cardStep: s.cardStep + 1 });
+        else this.setState({ screen: "flip", flipIdx: 0 });
+      },
+
+      cards,
+      activeCardText: activeCard ? activeCard.text : null,
+      activeCardName: activeCard ? activeCard.name : "",
+      cardTextWords,
+      flipBtnLabel: s.flipIdx < 3 ? "Turn the next card →" : "What does it mean? →",
+      nextCard: () => {
+        if (s.flipIdx < 3) {
+          this.setState({ flipIdx: s.flipIdx + 1 });
+        } else {
+          this.stopSensors();
+          const behav = this.finalizeBehavior();
+          const archInfo = this.computeArchetype(s.responses);
+          const archetype = this.ARCHETYPES.find(a => a.key === archInfo.winnerKey) || this.ARCHETYPES[0];
+          // This is the seam: build the exact handoff contract, then hand it
+          // to generateReading. Today that's instant and rule-based; later
+          // it's an async call to a real model. Either way nothing else in
+          // this handler needs to change.
+          const reading = this.generateReading(this.buildReadingContext(archetype, s.responses, behav));
+          // Same cloud wipe used between the quiz and the draw screen,
+          // now carrying us from the flipped cards into a last quiet
+          // beat with her before the reading itself appears.
+          setTimeout(() => {
+            this.setState({ wiping: true });
+            setTimeout(() => {
+              this.setState({ screen: "thanks", thanksStep: 0, ballVisible: false });
+              setTimeout(() => {
+                this.speakQuestion(this.THANKS_LINE_1, () => {
+                  this.setState({ ballVisible: true });
+                  // Give the ball time to grow in and settle between her
+                  // hands before her second line lands.
+                  setTimeout(() => {
+                    this.setState({ thanksStep: 1 });
+                    this.speakQuestion(this.THANKS_LINE_2, () => {
+                      setTimeout(() => {
+                        // Push into the ball: the fixed overlay takes over
+                        // from the in-scene ball and grows past the frame.
+                        // The screen swaps to the reading while it's at its
+                        // most blurred and opaque, so the cut is invisible —
+                        // it reads as passing through the ball, not a scene
+                        // change.
+                        this.setState({ ballZooming: true });
+                        setTimeout(() => {
+                          this.setState({ screen: "readingIntro", archetypeScores: archInfo.scores, archetypeKey: archInfo.winnerKey, behav, reading, synthesisButtonVisible: false });
+                        }, 1500);
+                        setTimeout(() => { this.setState({ ballZooming: false }); }, 2500);
+                        // Once the zoom has cleared, she explains the
+                        // reading aloud while the same two beats land on
+                        // screen: the lead line alone first, then — once
+                        // there's been a moment to read it — the orbiting
+                        // name and its description (timed via the
+                        // .orbit-wrap/.orbit-caption animation-delay, not
+                        // here). The button appears once she's finished
+                        // speaking, and if nobody's clicked it after a
+                        // further pause to actually read the name and
+                        // description, the reading advances on its own —
+                        // this screen was never meant to require a click,
+                        // just to allow skipping ahead of the pacing.
+                        setTimeout(() => {
+                          const arch = this.ARCHETYPES.find(a => a.key === archInfo.winnerKey) || this.ARCHETYPES[0];
+                          this.speakQuestion(`The stars are telling me you are ${arch.name}.`, () => {
+                            this.setState({ synthesisButtonVisible: true });
+                            setTimeout(() => {
+                              if (this.state.screen === "readingIntro") this.setState({ screen: "fortune" });
+                            }, 4200);
+                          });
+                        }, 2500);
+                      }, 500);
+                    });
+                  }, 1900);
+                });
+              }, 700);
+            }, 600);
+            setTimeout(() => { this.setState({ wiping: false }); }, 1200);
+          }, 300);
+        }
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+{
+ "id": "q2",
+ "text": "You are going out for lunch. What will you wear?",
+ "words": [
+  {
+   "word": "You",
+   "start": 0.0,
+   "end": 0.163
+  },
+  {
+   "word": "are",
+   "start": 0.221,
+   "end": 0.325
+  },
+  {
+   "word": "going",
+   "start": 0.372,
+   "end": 0.615
+  },
+  {
+   "word": "out",
+   "start": 0.673,
+   "end": 0.824
+  },
+  {
+   "word": "for",
+   "start": 0.882,
+   "end": 1.01
+  },
+  {
+   "word": "lunch.",
+   "start": 1.08,
+   "end": 1.591
+  },
+  {
+   "word": "What",
+   "start": 1.741,
+   "end": 1.927
+  },
+  {
+   "word": "will",
+   "start": 1.974,
+   "end": 2.125
+  },
+  {
+   "word": "you",
+   "start": 2.171,
+   "end": 2.252
+  },
+  {
+   "word": "wear?",
+   "start": 2.31,
+   "end": 2.786
+  }
+ ]
+}

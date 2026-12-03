@@ -1,0 +1,83 @@
+While users are completing their personality quiz, a camera and microphone will pick up
+behavioural cues to use for users fortunes.
+
+   1)​ Behaviour scoring system
+
+ Behaviour              Low (1)                  Moderate (2)          High (3)
+
+ Body movement          Still most of the time   Small movements       Many movements
+
+ Hand movements         Minimal/no               Small movements       Many/expressive
+                        movements                                      movements
+
+ Facial                 Minimal expression       Some expressions      Many changes in
+ expressiveness                                                        expression
+
+ Speaking (speed)       Slow with many           Average pace          Fast with not much
+                        pauses                                         pauses
+
+ Speaking (volume)      Quiet                    Moderate              Loud
+
+ Tone                   Consistent tone          Some variation in     Varied tone
+                                                 tone
+
+ Response speed         Slow                     Moderate              Fast
+
+   2)​ Applying it to fortune telling
+
+ Category               Low (1)                  Moderate (2)          High (3)
+
+ Body movement          Wording is calm and      Wording is grounded Wording is dynamic
+                        reflective                                   and adventurous
+
+ Hand movements         Language is straight     Language is           Language is
+                        forward                  descriptive           expressive
+
+ Facial                 Wording is also          Wording is also       Wording is also
+ expressiveness         subtle                   conversational        playful
+
+ Speaking (speed)       Delivery is              Delivery is natural   Delivery is energetic
+                        thoughtful
+
+ Speaking (volume)      Tone is gentle           Tone is warm          Tone is bold
+
+ Tone                   Tone is also steady      Tone is also          Tone is also
+                                                 expressive            engaging
+
+ Response speed         Themes of patience       Themes of balance     Themes of action
+
+Notes:
+   ●​ Uses the different scores to customize each fortune
+   ●​ Combine categories rather than forcing one category on a user
+   ●​ If no data is picked up for the category just ignore it and use the other categories
+3)​ Weighting system
+●​ Use the personality quiz to influence 70% of the fortune while the behavioural
+    observations influences 30% of it
+●​ Behavioural scores does not override the quiz results
+
+4)​ Instructions for the AI (for behavioural scoring)
+●​ Score each behavioural action on a scale of 1-3 using the scoring guide
+●​ Use the final behavioural scores to customize the fortune’s wording, tone, language
+    and subtle themes
+●​ Ignore missing/no data observations
+●​ Personality quiz influences 70% and observations influences 30%
+●​ Do not explicitly talk about the user’s behavioural scores in the fortune
+●​ Body language or vocal characters are not definitive answers for their emotions or
+    personality but are clues to help
+
+5)​ Overall Flow (for context)
+1.​ Landing page
+2.​ consent page
+3.​ Add your name page
+4.​ User takes personality quiz
+5.​ While user is doing the quiz (70%) camera and microphone pick up behavioural cues
+    (30%)
+6.​ Archetype is revealed
+7.​ User pulls cards with certain themes
+8.​ AI combines input from personality quiz and behavioural observations to create a
+    personalize fortune that applies to the cards main theme
+9.​ Fortunes are revealed
+10.​Personality quiz score is revealed
+11.​Behavioural observation score is revealed
+12.​Thank you page
+

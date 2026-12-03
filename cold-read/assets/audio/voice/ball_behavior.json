@@ -1,0 +1,46 @@
+{
+ "id": "ball_behavior",
+ "text": "Now, the little things I noticed about you.",
+ "words": [
+  {
+   "word": "Now,",
+   "start": 0.0,
+   "end": 0.221
+  },
+  {
+   "word": "the",
+   "start": 0.244,
+   "end": 0.313
+  },
+  {
+   "word": "little",
+   "start": 0.348,
+   "end": 0.569
+  },
+  {
+   "word": "things",
+   "start": 0.604,
+   "end": 0.836
+  },
+  {
+   "word": "I",
+   "start": 0.894,
+   "end": 0.917
+  },
+  {
+   "word": "noticed",
+   "start": 1.01,
+   "end": 1.347
+  },
+  {
+   "word": "about",
+   "start": 1.382,
+   "end": 1.625
+  },
+  {
+   "word": "you.",
+   "start": 1.683,
+   "end": 1.997
+  }
+ ]
+}

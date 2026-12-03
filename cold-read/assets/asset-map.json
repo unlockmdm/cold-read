@@ -1,0 +1,275 @@
+[
+  {
+    "blobId": "78758d728ea9b0e5251dc1d76cbcc45f",
+    "blobUrl": "/_blob/78758d728ea9b0e5251dc1d76cbcc45f",
+    "file": "assets/audio/music-ambient-loop.mp4",
+    "role": "Background music: 20 s 'distant low cosmic' swell (AAC). Played with 4 s overlapping copies for a gapless drone",
+    "usedIn": "global"
+  },
+  {
+    "blobId": "e42509eb9423bc25af383095d3deb741",
+    "blobUrl": "/_blob/e42509eb9423bc25af383095d3deb741",
+    "file": "assets/audio/sfx-click.mp4",
+    "role": "Button click (trimmed)",
+    "usedIn": "every <button> click"
+  },
+  {
+    "blobId": "7b19653679eafab043ff6226760c4001",
+    "blobUrl": "/_blob/7b19653679eafab043ff6226760c4001",
+    "file": "assets/audio/sfx-flip.mp4",
+    "role": "Card flip (trimmed, quiet source; played at 1.6x gain)",
+    "usedIn": "flip screen"
+  },
+  {
+    "blobId": "5149b2d097ad91989781274a05c067d2",
+    "blobUrl": "/_blob/5149b2d097ad91989781274a05c067d2",
+    "file": "assets/audio/sfx-rotate.mp4",
+    "role": "Cards rotating (trimmed)",
+    "usedIn": "draw carousel; quietly on each 'Taking in' phrase"
+  },
+  {
+    "blobId": "5146bdbec8091804f2b5784a156e0b11",
+    "blobUrl": "/_blob/5146bdbec8091804f2b5784a156e0b11",
+    "file": "assets/audio/sfx-whoosh.mp4",
+    "role": "Magic whoosh (trimmed)",
+    "usedIn": "zoom-in, cloud wipes, curtain, ball zoom; softly on reveals"
+  },
+  {
+    "blobId": "79b714cc06f999c2b97b010a42f7a5a5",
+    "blobUrl": "/_blob/79b714cc06f999c2b97b010a42f7a5a5",
+    "file": "assets/images/card-table-background.png",
+    "role": "Painted table with candles, crystal and leaves; background of card screens and score screens",
+    "usedIn": "draw, flip, reveal, type"
+  },
+  {
+    "blobId": "69c67e0afd35cb59dc868bc37febf348",
+    "blobUrl": "/_blob/69c67e0afd35cb59dc868bc37febf348",
+    "file": "assets/images/char-00-background-sky.png",
+    "role": "Oracle rig layer 1 (back): night sky behind the fortune teller",
+    "usedIn": "welcome rig (static), oracle rig (consent/name/thanks), questions rig"
+  },
+  {
+    "blobId": "342950ef483403cdd60ba665827ec8f7",
+    "blobUrl": "/_blob/342950ef483403cdd60ba665827ec8f7",
+    "file": "assets/images/char-01-back-hair.png",
+    "role": "Oracle rig: hair mass behind the head",
+    "usedIn": "all oracle rigs"
+  },
+  {
+    "blobId": "777b55e110229913a90be9791397f316",
+    "blobUrl": "/_blob/777b55e110229913a90be9791397f316",
+    "file": "assets/images/char-02-hair-left.png",
+    "role": "Oracle rig: left hair strand (animated sway .char-hair-l)",
+    "usedIn": "all oracle rigs"
+  },
+  {
+    "blobId": "3f1ca979800830cac779cbe7f8bba9c3",
+    "blobUrl": "/_blob/3f1ca979800830cac779cbe7f8bba9c3",
+    "file": "assets/images/char-03-hair-right.png",
+    "role": "Oracle rig: right hair strand (animated sway .char-hair-r)",
+    "usedIn": "all oracle rigs"
+  },
+  {
+    "blobId": "82f7d3926617d8c9e07d54eeb22909f2",
+    "blobUrl": "/_blob/82f7d3926617d8c9e07d54eeb22909f2",
+    "file": "assets/images/char-04-cloak.png",
+    "role": "Oracle rig: cloak/shoulders",
+    "usedIn": "all oracle rigs"
+  },
+  {
+    "blobId": "7b63d0c2eafa33758bfc62bd7ad3ecc3",
+    "blobUrl": "/_blob/7b63d0c2eafa33758bfc62bd7ad3ecc3",
+    "file": "assets/images/char-05-hand-a.png",
+    "role": "Oracle rig: raised hand A (floats)",
+    "usedIn": "all oracle rigs"
+  },
+  {
+    "blobId": "464f4d0f1c08470709cd13847561e2d9",
+    "blobUrl": "/_blob/464f4d0f1c08470709cd13847561e2d9",
+    "file": "assets/images/char-06-hand-b.png",
+    "role": "Oracle rig: raised hand B (floats)",
+    "usedIn": "all oracle rigs"
+  },
+  {
+    "blobId": "8b0ca728a6c690c82e7439a9b172a3b9",
+    "blobUrl": "/_blob/8b0ca728a6c690c82e7439a9b172a3b9",
+    "file": "assets/images/char-07-head.png",
+    "role": "Oracle rig: head/face base (head bob)",
+    "usedIn": "all oracle rigs"
+  },
+  {
+    "blobId": "cbc0ea3220c82b6f831127315316b48f",
+    "blobUrl": "/_blob/cbc0ea3220c82b6f831127315316b48f",
+    "file": "assets/images/char-08-third-eye-white.png",
+    "role": "Oracle rig: third-eye white; also used as CSS mask for the iris",
+    "usedIn": "all oracle rigs"
+  },
+  {
+    "blobId": "43ed15bb06d68078fe994326cbf2b956",
+    "blobUrl": "/_blob/43ed15bb06d68078fe994326cbf2b956",
+    "file": "assets/images/char-09-third-eye-iris.png",
+    "role": "Oracle rig: third-eye iris (moves, masked by eye white)",
+    "usedIn": "all oracle rigs"
+  },
+  {
+    "blobId": "d62980bfee8b647090d8653a8d461afc",
+    "blobUrl": "/_blob/d62980bfee8b647090d8653a8d461afc",
+    "file": "assets/images/char-10-third-eye-outline.png",
+    "role": "Oracle rig: third-eye outline/lid line drawn over the iris",
+    "usedIn": "all oracle rigs"
+  },
+  {
+    "blobId": "6747efc7118ab316168854de3f6a0faf",
+    "blobUrl": "/_blob/6747efc7118ab316168854de3f6a0faf",
+    "file": "assets/images/char-11-mouth-rest.png",
+    "role": "Mouth frame 'rest': closed smile (lip sync)",
+    "usedIn": "all oracle rigs"
+  },
+  {
+    "blobId": "1ba22ec0f2250f56df781ea2e9ae4f65",
+    "blobUrl": "/_blob/1ba22ec0f2250f56df781ea2e9ae4f65",
+    "file": "assets/images/char-12-mouth-open.png",
+    "role": "Mouth frame 'open': round open mouth for a/o/u/w (lip sync)",
+    "usedIn": "talking rigs"
+  },
+  {
+    "blobId": "662445512d79c325cbcc2e066b5eb207",
+    "blobUrl": "/_blob/662445512d79c325cbcc2e066b5eb207",
+    "file": "assets/images/char-13-mouth-teeth.png",
+    "role": "Mouth frame 'teeth': smile showing teeth for e/i/y + teeth/tongue consonants (lip sync)",
+    "usedIn": "talking rigs"
+  },
+  {
+    "blobId": "6373d6d624173ff5c436e9b2e4695ea0",
+    "blobUrl": "/_blob/6373d6d624173ff5c436e9b2e4695ea0",
+    "file": "assets/images/char-14-blink.png",
+    "role": "Oracle rig: closed-eye blink frame (periodic .char-blink)",
+    "usedIn": "all oracle rigs"
+  },
+  {
+    "blobId": "f0eb7b43d329b6b0b10ce7d26b333dce",
+    "blobUrl": "/_blob/f0eb7b43d329b6b0b10ce7d26b333dce",
+    "file": "assets/images/char-15-foreground.png",
+    "role": "Oracle rig layer (front): foreground silhouette at the bottom",
+    "usedIn": "all oracle rigs"
+  },
+  {
+    "blobId": "4540501b8d906ca113c464a0a712c8f4",
+    "blobUrl": "/_blob/4540501b8d906ca113c464a0a712c8f4",
+    "file": "assets/images/cloud-wipe.png",
+    "role": "Cloud used for full-screen cloud wipes and the drifting clouds behind the crystal-ball screens",
+    "usedIn": "wipe overlay, oracle bg (readingIntro/fortune)"
+  },
+  {
+    "blobId": "b753c368abb1ff9ece4dcf35b11ea628",
+    "blobUrl": "/_blob/b753c368abb1ff9ece4dcf35b11ea628",
+    "file": "assets/images/crystal-ball.png",
+    "role": "Crystal ball (sphere centre is at ~48.8% x / 45.2% y of the image, not 50/50)",
+    "usedIn": "thanks, readingIntro, fortune, ball-zoom overlay"
+  },
+  {
+    "blobId": "51d1f45b5865f67c56c9fdc8191232ba",
+    "blobUrl": "/_blob/51d1f45b5865f67c56c9fdc8191232ba",
+    "file": "assets/images/curtain-panel.png",
+    "role": "Theatre curtain panel (mirrored left/right) for the curtain wipe into the score reveal",
+    "usedIn": "curtain overlay"
+  },
+  {
+    "blobId": "3e021103dc0bad693329d5676151b61e",
+    "blobUrl": "/_blob/3e021103dc0bad693329d5676151b61e",
+    "file": "assets/images/fortune-icon-cards.png",
+    "role": "Icon shown in the ball during 'Taking in the meaning of the cards' (50% opacity)",
+    "usedIn": "fortune"
+  },
+  {
+    "blobId": "053034f23a30b9000292a670e565178d",
+    "blobUrl": "/_blob/053034f23a30b9000292a670e565178d",
+    "file": "assets/images/fortune-icon-eye.png",
+    "role": "Icon shown in the ball during 'Taking in behavior results' (50% opacity)",
+    "usedIn": "fortune"
+  },
+  {
+    "blobId": "24ba11012e0dcc955032cffefec18acf",
+    "blobUrl": "/_blob/24ba11012e0dcc955032cffefec18acf",
+    "file": "assets/images/fortune-icon-question-mark.png",
+    "role": "Icon shown in the ball during 'Taking in quiz results' (shown at 50% opacity)",
+    "usedIn": "fortune"
+  },
+  {
+    "blobId": "7938dc961171d386ce61885445ca383e",
+    "blobUrl": "/_blob/7938dc961171d386ce61885445ca383e",
+    "file": "assets/images/hand-left.png",
+    "role": "Fortune teller's left hand reaching in from the side",
+    "usedIn": "draw, fortune"
+  },
+  {
+    "blobId": "b6b48ae25c38bf7bc5dfea80430a337c",
+    "blobUrl": "/_blob/b6b48ae25c38bf7bc5dfea80430a337c",
+    "file": "assets/images/hand-right.png",
+    "role": "Fortune teller's right hand reaching in from the side",
+    "usedIn": "draw, fortune"
+  },
+  {
+    "blobId": "4d38ea4766be4b43ebf9fc8cc45ef4ca",
+    "blobUrl": "/_blob/4d38ea4766be4b43ebf9fc8cc45ef4ca",
+    "file": "assets/images/star-dot.png",
+    "role": "Small glowing star used as the 8-step question progress arc",
+    "usedIn": "questions"
+  },
+  {
+    "blobId": "ac60ca2c5d9f13096efb22d81c5b5e04",
+    "blobUrl": "/_blob/ac60ca2c5d9f13096efb22d81c5b5e04",
+    "file": "assets/images/welcome-00-sky.png",
+    "role": "Welcome screen: sky background",
+    "usedIn": "welcome"
+  },
+  {
+    "blobId": "fecb373029718019b59eba43f1115ec2",
+    "blobUrl": "/_blob/fecb373029718019b59eba43f1115ec2",
+    "file": "assets/images/welcome-01-cloud-upper-left.png",
+    "role": "Welcome: parallax cloud",
+    "usedIn": "welcome"
+  },
+  {
+    "blobId": "b42d4309e9c42581a3c2d775da94aee3",
+    "blobUrl": "/_blob/b42d4309e9c42581a3c2d775da94aee3",
+    "file": "assets/images/welcome-02-cloud-upper-right.png",
+    "role": "Welcome: parallax cloud",
+    "usedIn": "welcome"
+  },
+  {
+    "blobId": "5753c9d9b8664933ae24e53163436a76",
+    "blobUrl": "/_blob/5753c9d9b8664933ae24e53163436a76",
+    "file": "assets/images/welcome-03-cloud-mid-left.png",
+    "role": "Welcome: parallax cloud",
+    "usedIn": "welcome"
+  },
+  {
+    "blobId": "5339ee1f50f9edb34ba632ec00000e50",
+    "blobUrl": "/_blob/5339ee1f50f9edb34ba632ec00000e50",
+    "file": "assets/images/welcome-04-cloud-mid-right.png",
+    "role": "Welcome: parallax cloud",
+    "usedIn": "welcome"
+  },
+  {
+    "blobId": "dffb16a3924e2dd2879918d3c4e1a0dc",
+    "blobUrl": "/_blob/dffb16a3924e2dd2879918d3c4e1a0dc",
+    "file": "assets/images/welcome-05-girl.png",
+    "role": "Welcome: seated fortune teller holding the ball (camera zooms into her on Begin)",
+    "usedIn": "welcome"
+  },
+  {
+    "blobId": "6d3d5a7be6ac4547e9de5bfe6d31ea4a",
+    "blobUrl": "/_blob/6d3d5a7be6ac4547e9de5bfe6d31ea4a",
+    "file": "assets/images/welcome-06-cloud-lower-left.png",
+    "role": "Welcome: parallax cloud (front)",
+    "usedIn": "welcome"
+  },
+  {
+    "blobId": "3b8c96d994bfd7624aaa89204fe6f566",
+    "blobUrl": "/_blob/3b8c96d994bfd7624aaa89204fe6f566",
+    "file": "assets/images/welcome-07-cloud-lower-right.png",
+    "role": "Welcome: parallax cloud (front)",
+    "usedIn": "welcome"
+  }
+]

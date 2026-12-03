@@ -1,0 +1,56 @@
+{
+ "id": "q8",
+ "text": "You have a trip coming up. What do you do?",
+ "words": [
+  {
+   "word": "You",
+   "start": 0.0,
+   "end": 0.151
+  },
+  {
+   "word": "have",
+   "start": 0.209,
+   "end": 0.348
+  },
+  {
+   "word": "a",
+   "start": 0.372,
+   "end": 0.395
+  },
+  {
+   "word": "trip",
+   "start": 0.453,
+   "end": 0.731
+  },
+  {
+   "word": "coming",
+   "start": 0.813,
+   "end": 1.091
+  },
+  {
+   "word": "up.",
+   "start": 1.161,
+   "end": 1.521
+  },
+  {
+   "word": "What",
+   "start": 1.637,
+   "end": 1.834
+  },
+  {
+   "word": "do",
+   "start": 1.881,
+   "end": 1.95
+  },
+  {
+   "word": "you",
+   "start": 2.02,
+   "end": 2.101
+  },
+  {
+   "word": "do?",
+   "start": 2.159,
+   "end": 2.694
+  }
+ ]
+}

@@ -1,0 +1,567 @@
+Product Requirements Document
+Personality-Based Fortune-Telling Experience
+Version: 1.1​
+Status: Concept / Initial Prototype​
+Product type: Interactive Personality Quiz and Fortune-Telling Experience​
+Scope: Personality quiz (first half of the experience)
+
+        Scope note: This PRD covers the personality quiz, its scoring, and the
+        observation data passed to the fortune-telling system. The later card draw,
+        fortune creation, and reveal steps are included only as context; their
+        implementation is outside this PRD. The experience is for entertainment and
+        reflection, not psychological assessment or reliable prediction.
+
+1. Product Overview
+1.1 Product Description
+
+The Personality-Based Fortune-Telling Experience is an interactive experience that uses a
+short personality questionnaire to provide inputs for personalized fortunes. Participants
+answer eight scenario-based questions about their behaviours, communication styles, and
+decision-making preferences. Their responses assign one of five personality archetypes,
+which provides the foundation for their fortune. Additional self-reported and observed
+behavioural traits can personalize the fortune.
+
+1.2 Problem Statement
+
+Traditional fortune-telling experiences often provide generalized predictions that may not feel
+personally relevant.
+
+This product aims to make fortune-telling more engaging by incorporating participants' self-
+reported behaviours and personality tendencies into the experience.
+
+1.3 Product Goals
+
+   ●​ Create an engaging and personalized fortune-telling experience.
+   ●​ Identify general personality tendencies through eight scenario-based questions.
+   ●​ Assign participants to one of five personality archetypes.
+   ●​ Pass quiz and behavioural observation inputs to the fortune-telling system for
+      personalization.
+   ●​ Make the quiz simple, intuitive, and quick to complete.
+
+1.4 Target Audience
+Individuals interested in personality quizzes, self-discovery, and fortune-telling experiences.
+The experience is intended for entertainment and personal reflection rather than
+psychological assessment or genuine future prediction.
+
+2. User Experience and Flow
+2.1 User Journey
+
+The overall experience flow is provided as context. This PRD specifies the quiz and its input
+handoff; the later card draw, fortune generation, and reveal are outside its implementation
+scope.
+
+   1.​ Landing page.
+   2.​ Consent page.
+   3.​ Add your name page.
+   4.​ User takes the personality quiz.
+   5.​ While the user takes the quiz, the camera and microphone pick up behavioural cues.
+       Quiz data contributes 70% and behavioural observations contribute 30% to fortune
+       personalization.
+   6.​ Archetype is revealed.
+   7.​ User pulls cards with certain themes.
+   8.​ AI combines quiz inputs and behavioural observations to create a personalized
+       fortune related to the cards' main theme.
+   9.​ Fortunes are revealed.
+   10.​Personality quiz score is revealed.
+   11.​Behavioural observation score is revealed.
+   12.​Thank-you page.
+
+2.2 Quiz Steps
+
+   1.​ Introduction: Participant is introduced to the experience, receives a brief
+       explanation, and begins the personality test.
+   2.​ Personality questionnaire: Participant selects one of five options for each of eight
+       scenario-based questions. All eight answers are required.
+   3.​ Personality analysis: Questions 5–8 determine the primary archetype. Questions
+       1–4 provide additional self-reported behavioural information.
+   4.​ Behavioural observation: While the participant completes the quiz, camera and
+       microphone cues are scored in seven categories using the supplied 1–3 guide.
+       Missing category data is ignored.
+   5.​ Handoff: Quiz sends the assigned archetype, quiz responses/scores, and available
+       behavioural category scores to the downstream fortune-telling system. The
+       downstream system uses the 70% quiz / 30% observation guidance; observations do
+       not override quiz results.
+
+3. Personality Questionnaire
+3.1 Question Format
+
+Each question presents five selectable scenario responses numbered 1–5. The selected
+option number is the response value used by the scoring system. All eight questions are
+required. For Questions 5–8, 3 is the midpoint used in the existing formulas; it is not an
+agreement-scale label. Participants can change answers before submission.
+
+3.2 Questions
+
+Q1. You are catching up with a close friend. What do you notice?​
+Social awareness
+
+   1.​ The funny story they're telling me
+   2.​ The words they're using
+   3.​ Their mood
+   4.​ Their facial expressions
+   5.​ Tiny changes in body language
+
+Q2. You are going out for lunch. What will you wear?​
+Self-presentation
+
+   1.​ Whatever I pull first, I'm lazy.
+   2.​ Comfy clothes. Maybe sweat pants.
+   3.​ A simple outfit that's effortless.
+   4.​ A planned outfit.
+   5.​ A carefully curated outfit with accessories
+
+Q3. You tell your close friend exciting news. What happens?​
+Speaking speed
+
+   1.​ I tell the story slowly, keeping in all the details.
+   2.​ I slow down to emphasize the important parts.
+   3.​ I tell the story how I normally would speak.
+   4.​ Most of my words come out too fast. Oops!
+   5.​ I talk so fast I can barely breathe!
+
+Q4. You tell a funny story at a social event. How does it go?​
+Speaking volume
+
+   1.​ I don't notice my volume as I'm focused on the story.
+   2.​ I talk quieter if someone points it out.
+   3.​ I notice parts where I am loud.
+   4.​ When I notice people around me, I talk quieter.
+   5.​ I am always aware of my volume.
+
+Q5. You spent hours at the bar. What is next?​
+Extroversion / introversion
+
+   1.​ Go home to sleep. Goodnight.
+   2.​ Leave when my friend leaves
+   3.​ Stay a bit longer
+   4.​ Go find more people to talk to
+   5.​ Ask where the after party is at
+
+Q6. Your friends can’t decide on where to eat. What do you do?​
+Passive vs. assertive
+
+   1.​ Wait for someone to choose
+   2.​ Ask for someone else's idea
+   3.​ Suggest an idea
+   4.​ Convince them of your idea
+   5.​ Force everyone to agree on a place
+
+Q7. You are picking a gift for a loved one. What is important?​
+Thinking vs. feeling
+
+   1.​ Giving something sensible, like a gift card or money.
+   2.​ Finding something they'll actually use.
+   3.​ Getting something functional and meaningful.
+   4.​ Picking something they once said they wanted.
+   5.​ Gifting them something new with a deep meaning.
+
+Q8. You have a trip coming up. What do you do?​
+Judging vs. perceiving
+
+   1.​ Just follow the vibes, day by day.
+   2.​ I know some spots I might visit.
+   3.​ My days are roughly planned out.
+   4.​ I have all the important things booked.
+   5.​ Everything's researched and booked; a full itinerary by the hour!
+
+3.3 Question Interpretation
+
+   ●​ Question 1 — Social awareness: Options 1–2 focus on the story or words; option 3
+      notices mood; options 4–5 focus on facial expression and body-language cues.
+   ●​ Question 2 — Self-presentation: Options 1–2 describe a first-pulled or comfortable
+      outfit; option 3 is effortless; options 4–5 indicate increasing planning and curation.
+   ●​ Question 3 — Speaking speed: Options 1–2 describe slower delivery; option 3 is
+      usual pace; options 4–5 describe increasingly fast speech.
+   ●​ Question 4 — Speaking volume awareness: Options 1–2 indicate lower
+      awareness or adjustment after a prompt; option 3 notices some loud moments;
+      options 4–5 describe adjusting or consistently noticing volume.
+   ●​ Question 5 — Extroversion vs. introversion: Lower values indicate a preference
+      to leave or wind down; higher values indicate interest in continuing to socialize.
+   ●​ Question 6 — Assertiveness: Lower values indicate waiting or inviting another
+      idea; higher values indicate stronger initiative in choosing where to eat.
+   ●​ Question 7 — Thinking vs. feeling: Lower values emphasize sensible or useful
+      gifts; higher values emphasize personal meaning and emotional significance. Option
+      3 combines function and meaning.
+   ●​ Question 8 — Judging vs. perceiving: Lower values indicate a flexible, less
+      planned trip; higher values indicate more advance planning and structure.
+
+These interpretations are approximate and intended for entertainment purposes.
+
+4. Personality Archetypes
+The system categorizes participants into one of five archetypes. Updated names replace the
+previous labels; descriptions, traits, fortunes, and scoring logic are retained.
+
+4.1 The Wild Card
+
+Primary Traits: Extroverted, assertive, spontaneous.​
+Personality Description: Bold, adventurous, energetic, and willing to take risks.​
+Base Fortune: “An unexpected opportunity is approaching. Your willingness to take the first
+step may lead you somewhere exciting.”
+
+4.2 The Wandering Mind
+
+Primary Traits: Feeling-oriented, spontaneous, reflective.​
+Personality Description: Imaginative, sensitive, creative, and open-minded.​
+Base Fortune: “Something you've been quietly hoping for may begin to take shape. Trust
+your creativity.”
+
+4.3 The Curious Soul
+
+Primary Traits: Introverted, observant, thoughtful.​
+Personality Description: Intuitive, analytical, reflective, and detail-oriented.​
+Base Fortune: “A small detail others overlook may reveal an important answer. Pay
+attention to what isn't being said.”
+
+4.4 The Game Planner
+
+Primary Traits: Structured, practical, assertive.​
+Personality Description: Organized, determined, logical, and strategic.​
+Base Fortune: “A plan you've been building is closer to taking shape than you realize. A
+small change could unlock progress.”
+
+4.5 The Comfort Person
+
+Primary Traits: Feeling-oriented, socially attentive, reserved.​
+Personality Description: Empathetic, loyal, supportive, and considerate.​
+Base Fortune: “A meaningful connection may grow stronger. Someone may appreciate your
+presence more than you know.”
+5. Personality Scoring System
+5.1 Scoring Overview
+
+Questions 5–8 determine the participant's primary personality archetype. Each variable is
+the selected answer value from 1 to 5.
+
+   ●​   E = Question 5 (Extroversion)
+   ●​   A = Question 6 (Assertiveness)
+   ●​   F = Question 7 (Feeling)
+   ●​   J = Question 8 (Planning)
+
+5.2 Archetype Scoring Formulas
+
+The existing scoring formulas are retained with the updated archetype names.
+
+   ●​   Wild Card: (E − 3) + (A − 3) + 0.7 × (3 − J)
+   ●​   Wandering Mind: (F − 3) + (3 − J) + 0.3 × (3 − E)
+   ●​   Curious Soul: (3 − E) + (3 − A) + 0.3 × (J − 3)
+   ●​   Game Planner: (J − 3) + (3 − F) + 0.7 × (A − 3)
+   ●​   Comfort Person: (F − 3) + (3 − A) + 0.5 × (3 − E)
+
+5.3 Archetype Assignment Rules
+
+   1.​ Calculate all five archetype scores.
+   2.​ Compare the calculated scores.
+   3.​ Assign the archetype with the highest score.
+   4.​ If two or more archetypes share the highest score, assign the first archetype in the
+       predefined order.
+   5.​ Store the assigned archetype for use during fortune generation.
+
+Tie-Breaking Order:
+
+   1.​ Wild Card
+   2.​ Wandering Mind
+   3.​ Curious Soul
+   4.​ Game Planner
+   5.​ Comfort Person
+
+The scoring system is custom-designed for this experience and is not a validated
+psychological assessment.
+
+6. Fortune Personalization System
+6.1 Personalization Overview
+Questions 1–4 influence the wording and themes of the participant's fortune. These
+questions do not affect the primary archetype assignment. Camera and microphone
+observations collected while the participant completes the quiz provide additional
+personalization input and do not override quiz results.
+
+6.2 Self-Reported Personalization Rules
+
+   ●​ Question 1 — Social awareness: Higher selections (4–5) can inform themes of
+      observation, awareness, and noticing hidden opportunities. Lower selections (1–2)
+      can inform themes of discovering new perspectives or noticing unexpected details. A
+      selection of 3 does not add a strong theme.
+   ●​ Question 2 — Self-presentation: Higher selections (4–5) can inform themes of self-
+      expression, identity, and confidence. Lower selections (1–2) can inform themes of
+      comfort and casual self-presentation. A selection of 3 does not add a strong theme.
+   ●​ Question 3 — Speaking speed: Higher selections (4–5) can inform themes of
+      excitement, enthusiasm, and fast-moving opportunities. Lower selections (1–2) can
+      inform themes of thoughtful communication and taking time to reflect. A selection of 3
+      does not add a strong theme.
+   ●​ Question 4 — Speaking volume awareness: Higher selections (4–5) can inform
+      themes of communication awareness and finding one's voice. Lower selections (1–2)
+      can inform themes of communicating with intention and being heard. A selection of 3
+      does not add a strong theme.
+
+6.3 Behavioural Observation Scoring
+
+While the participant takes the quiz, camera and microphone cues are scored in seven
+categories. The supplied descriptions form the 1–3 scoring guide.
+
+    Behaviour               Low (1)          Moderate (2)                High (3)
+Body movement       Still most of the time Small movements      Many movements
+                    Minimal/no                                  Many/expressive
+Hand movements                             Small movements
+                    movements                                   movements
+Facial                                                          Many changes in
+                    Minimal expression    Some expressions
+expressiveness                                                  expression
+                    Slow with many
+Speaking speed                            Average pace          Fast with not much pauses
+                    pauses
+Speaking volume     Quiet                 Moderate              Loud
+                                          Some variation in
+Tone                Consistent tone                             Varied tone
+                                          tone
+Response speed      Slow                  Moderate              Fast
+
+6.4 Applying Observations to Fortune Personalization
+    Behaviour              Low (1)            Moderate (2)              High (3)
+                   Calm and reflective                          Dynamic and adventurous
+Body movement                              Grounded wording
+                   wording                                      wording
+                    Straightforward          Descriptive
+Hand movements                                                     Expressive language
+                    language                 language
+Facial                                       Conversational
+                    Subtle wording                                 Playful wording
+expressiveness                               wording
+Speaking speed      Thoughtful delivery      Natural delivery      Energetic delivery
+Speaking volume     Gentle tone              Warm tone             Bold tone
+Tone                Steady tone              Expressive tone       Engaging tone
+Response speed      Themes of patience       Themes of balance     Themes of action
+
+6.5 Behavioural Observation Rules
+
+   ●​ Use the different available scores to customize each fortune's wording, tone,
+      language, and subtle themes.
+   ●​ Combine categories rather than forcing one category to define a participant.
+   ●​ If no data is picked up for a category, ignore it and use the other available categories.
+   ●​ Do not explicitly talk about behavioural scores in the fortune.
+   ●​ Body language and vocal characteristics are clues for personalization, not definitive
+      answers about a user's emotions or personality.
+
+6.6 Fortune System Handoff
+
+After quiz completion, pass the following available inputs to the fortune-telling system:
+
+   ●​ The assigned archetype and its associated base fortune.
+   ●​ Quiz response values for Questions 1–8, including the Questions 1–4 personalization
+      inputs and Questions 5–8 scoring values.
+   ●​ The final 1–3 score for each observed category when available. Ignore categories for
+      which no data was captured.
+   ●​ Weighting guidance: personality quiz inputs influence 70% and behavioural
+      observations influence 30% of the fortune.
+
+The downstream AI combines these inputs with the card's main theme to personalize fortune
+wording, tone, language, and subtle themes. Observations must not override quiz results,
+must not be explicitly stated as scores in the fortune, and must not be treated as definitive
+evidence of emotion or personality. Detailed fortune generation, card interaction, and reveal
+screens belong to the second half of the experience and are outside this PRD's scope.
+
+6.7 Self-Reported Fortune Generation Logic
+
+The original quiz-side personalization selection logic is retained for Questions 1–4:
+
+   1.​ Retrieve the participant's assigned archetype.
+   2.​ Select the corresponding base fortune.
+   3.​ Review the responses to Questions 1–4.
+   4.​ Identify the strongest behavioural tendency by selecting the answer furthest from 3.
+   5.​ If multiple answers are equally distant from 3, prioritize the lowest-numbered
+       question.
+   6.​ Add one personalized sentence based on the selected response and its associated
+       theme.
+   7.​ If all four answers equal 3, display the base fortune without an additional self-
+       reported personalization sentence.
+
+For the initial prototype, self-reported personalization can use predefined sentences rather
+than AI-generated text. Behavioural observation inputs are a separate personalization signal
+under the 70% / 30% guidance; downstream fortune generation is out of scope.
+
+6.8 Example Fortunes
+
+These examples are retained as output-style context; final generation belongs to the
+downstream system.
+
+Example 1: Extroverted, Spontaneous, Feeling-Oriented​
+“Your energy draws people toward you, but an unexpected change may soon test your ability
+to trust your instincts. Someone close to you could play an important role in your next
+adventure.”
+
+Example 2: Introverted, Structured, Practical​
+“You've been carefully building toward something important. Soon, a quiet opportunity may
+appear that rewards your patience and attention to detail.”
+
+7. Functional Requirements
+FR-01: Questionnaire Display — Must Have
+
+   ●​ The system must display all eight updated scenario-based personality questions.
+   ●​ Each question must provide five selectable response options with corresponding
+      values from 1–5.
+   ●​ Participants must be able to change their answers before submission.
+
+FR-02: Response Validation — Must Have
+
+   ●​ The system must ensure all eight questions are answered.
+   ●​ Participants cannot proceed to the results screen with unanswered questions.
+   ●​ Each response must be recorded as the selected option's value from 1–5.
+
+FR-03: Personality Scoring — Must Have
+
+   ●​ The system must calculate five archetype scores using Questions 5–8.
+   ●​ The system must identify the highest-scoring archetype.
+   ●​ The system must apply the predefined tie-breaking rule when necessary.
+
+FR-04: Behavioural Observation Capture and Handoff
+
+   ●​ While the participant takes the quiz, the camera and microphone pick up behavioural
+      cues for the seven categories in Section 6.
+   ●​ Each observed category must be scored from 1–3 using the supplied guide when
+      data is available.
+   ●​ Missing category data must be ignored.
+   ●​ Available behavioural category scores and quiz inputs must be passed to the fortune-
+      telling system with 70% quiz / 30% observation weighting guidance.
+   ●​ Observations must not override quiz results and must not be explicitly described as
+      scores in the fortune.
+
+FR-05: Fortune Inputs
+
+   ●​ The system must make the base fortune associated with the assigned archetype
+      available to the fortune-telling system.
+   ●​ The system must provide Questions 1–4 personalization information and the
+      available behavioural observation scores as separate inputs.
+
+FR-06: Results Display
+
+The quiz results must make the assigned personality archetype and its short personality
+description available for the archetype reveal. The later fortune reveal and display of
+personality and behavioural scores are part of the full experience flow but are outside this
+quiz PRD's implementation scope.
+
+FR-07: Restart Experience — Should Have
+
+   ●​ Participants should be able to restart the questionnaire.
+   ●​ Restarting must clear previous answers and results.
+
+FR-08: Share Results — Could Have
+
+   ●​ Participants may be able to copy or share their fortune.
+   ●​ Shared results should include the archetype and fortune without revealing individual
+      questionnaire responses.
+
+8. Non-Functional Requirements
+8.1 Usability
+
+   ●​ The experience should be simple and intuitive.
+   ●​ Questions should be easy to understand.
+   ●​ Participants should be able to complete the experience without assistance.
+
+8.2 Performance
+
+   ●​ Personality scoring should occur immediately after submission.
+   ●​ Fortune input preparation should require minimal processing time.
+   ●​ Results should appear without noticeable delays.
+8.3 Accessibility
+
+   ●​ Text must be readable with sufficient contrast.
+   ●​ Interactive elements should have clear labels.
+   ●​ The questionnaire should support keyboard navigation where applicable.
+
+8.4 Privacy
+
+   ●​ Participants should not be required to provide personal identifying information.
+   ●​ Questionnaire responses should only be stored if necessary for the experience.
+   ●​ Any collection or storage of responses should be clearly communicated.
+
+9. Success Metrics
+9.1 Primary Success Metrics
+
+   ●​ Quiz Completion Rate: Percentage of participants who complete all eight questions.
+   ●​ Experience Completion Rate: Percentage of participants who reach the fortune
+      reveal.
+   ●​ Perceived Personalization: Participants' ratings of how personally relevant their
+      fortune feels.
+
+9.2 Secondary Success Metrics
+
+   ●​ Average Completion Time: Time required to complete the questionnaire and
+      receive a fortune.
+   ●​ User Satisfaction: Overall satisfaction with the experience.
+   ●​ Replay Interest: Percentage of participants interested in trying the experience again.
+
+9.3 Initial Prototype Targets
+
+The following are proposed targets to evaluate during testing, not established performance
+results.
+
+   ●​   Quiz completion rate: 90% or higher.
+   ●​   Average completion time: Under 3 minutes.
+   ●​   Perceived personalization: Average rating of 4/5 or higher.
+   ●​   User satisfaction: Average rating of 4/5 or higher.
+
+10. MVP Scope
+10.1 In Scope
+
+   ●​ Eight-question scenario-based personality test.
+   ●​ Five-option response selection recorded as values 1–5.
+   ●​ Rule-based personality scoring.
+   ●​ Five personality archetypes with updated names.
+   ●​ Prewritten base fortunes associated with the archetypes.
+   ●​ Behaviour-based fortune personalization inputs, including seven observation
+      categories and their 1–3 guide.
+   ●​ Passing quiz and observation inputs to the downstream fortune-telling system.
+   ●​ Results data for the archetype reveal.
+   ●​ Option to restart the experience.
+
+10.2 Out of Scope
+
+   ●​   The downstream card draw, fortune generation, and fortune reveal implementation.
+   ●​   Scientifically validated personality diagnosis.
+   ●​   Accurate prediction of future events.
+   ●​   User accounts or profiles.
+   ●​   Long-term personality tracking.
+   ●​   Advanced AI-generated fortunes within the quiz component.
+   ●​   Social sharing integrations.
+
+These features may be considered for future iterations if relevant.
+
+11. Future Opportunities
+Potential future enhancements include:
+
+   ●​ AI-Generated Fortunes: Use generative AI to create more varied fortunes while
+      maintaining the participant's archetype and behavioural themes.
+   ●​ Interactive Fortune Reveal: Introduce animations, tarot-inspired visuals, or other
+      reveal interactions.
+   ●​ Expanded Archetypes: Introduce additional personality types to create more
+      nuanced results.
+   ●​ Fortune Categories: Allow participants to select themes such as relationships,
+      career, personal growth, or friendships.
+   ●​ Shareable Fortune Cards: Generate visually designed cards containing the
+      participant's archetype and fortune.
+
+12. Assumptions and Limitations
+   ●​ Participants are expected to answer questions based on their own perceived
+      behaviours.
+   ●​ Self-reported responses may not accurately represent real-world behaviour.
+   ●​ Eight questions provide limited information about an individual's personality.
+   ●​ The scoring formulas and personality archetypes are custom-designed for
+      entertainment.
+   ●​ Camera- and microphone-observed body language and vocal characteristics are
+      clues, not definitive answers about emotions or personality; observations may be
+      missing.
+   ●​ Personalized fortunes are narrative interpretations rather than evidence-based
+      predictions.
+   ●​ Further user testing is required to determine whether participants find the experience
+      engaging, understandable, and personally relevant.
+
+13. Product Summary
+The Personality-Based Fortune-Telling Experience combines a short scenario-based
+personality questionnaire with rule-based scoring and behavioural observation. Participants
+answer eight questions about social tendencies, self-presentation, communication, and
+decision-making. Questions 5–8 determine one of five archetypes: Wild Card, Wandering
+Mind, Curious Soul, Game Planner, or Comfort Person. Questions 1–4 provide additional
+self-reported personalization inputs. While participants take the quiz, camera and
+microphone cues are scored in seven categories when data is available. The quiz and
+observation inputs are passed to the downstream fortune-telling system with guidance that
+quiz inputs influence 70% and observations influence 30%, and that observations do not
+override quiz results. The MVP quiz is intended to be quick, accessible, and entertaining;
+later card interaction and fortune generation remain outside this PRD's scope.
+

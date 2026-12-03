@@ -1,0 +1,81 @@
+{
+ "id": "invite_nudge",
+ "text": "Are you sure? It only takes a few minutes, and your cards may surprise you.",
+ "words": [
+  {
+   "word": "Are",
+   "start": 0.0,
+   "end": 0.163
+  },
+  {
+   "word": "you",
+   "start": 0.209,
+   "end": 0.313
+  },
+  {
+   "word": "sure?",
+   "start": 0.43,
+   "end": 0.987
+  },
+  {
+   "word": "It",
+   "start": 1.068,
+   "end": 1.196
+  },
+  {
+   "word": "only",
+   "start": 1.242,
+   "end": 1.451
+  },
+  {
+   "word": "takes",
+   "start": 1.498,
+   "end": 1.811
+  },
+  {
+   "word": "a",
+   "start": 1.858,
+   "end": 1.892
+  },
+  {
+   "word": "few",
+   "start": 1.974,
+   "end": 2.218
+  },
+  {
+   "word": "minutes,",
+   "start": 2.299,
+   "end": 2.926
+  },
+  {
+   "word": "and",
+   "start": 2.949,
+   "end": 3.077
+  },
+  {
+   "word": "your",
+   "start": 3.135,
+   "end": 3.251
+  },
+  {
+   "word": "cards",
+   "start": 3.309,
+   "end": 3.727
+  },
+  {
+   "word": "may",
+   "start": 3.796,
+   "end": 3.947
+  },
+  {
+   "word": "surprise",
+   "start": 4.005,
+   "end": 4.563
+  },
+  {
+   "word": "you.",
+   "start": 4.621,
+   "end": 4.969
+  }
+ ]
+}

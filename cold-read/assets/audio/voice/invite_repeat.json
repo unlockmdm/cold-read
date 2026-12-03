@@ -1,0 +1,61 @@
+{
+ "id": "invite_repeat",
+ "text": "Would you like your fortune told? Just say yes or no.",
+ "words": [
+  {
+   "word": "Would",
+   "start": 0.0,
+   "end": 0.197
+  },
+  {
+   "word": "you",
+   "start": 0.232,
+   "end": 0.313
+  },
+  {
+   "word": "like",
+   "start": 0.372,
+   "end": 0.569
+  },
+  {
+   "word": "your",
+   "start": 0.604,
+   "end": 0.743
+  },
+  {
+   "word": "fortune",
+   "start": 0.813,
+   "end": 1.277
+  },
+  {
+   "word": "told?",
+   "start": 1.335,
+   "end": 1.916
+  },
+  {
+   "word": "Just",
+   "start": 2.125,
+   "end": 2.38
+  },
+  {
+   "word": "say",
+   "start": 2.461,
+   "end": 2.694
+  },
+  {
+   "word": "yes",
+   "start": 2.752,
+   "end": 3.123
+  },
+  {
+   "word": "or",
+   "start": 3.297,
+   "end": 3.46
+  },
+  {
+   "word": "no.",
+   "start": 3.541,
+   "end": 4.087
+  }
+ ]
+}

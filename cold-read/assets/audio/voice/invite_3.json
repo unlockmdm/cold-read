@@ -1,0 +1,51 @@
+{
+ "id": "invite_3",
+ "text": "Come closer, traveller. Would you like your fortune told?",
+ "words": [
+  {
+   "word": "Come",
+   "start": 0.0,
+   "end": 0.267
+  },
+  {
+   "word": "closer,",
+   "start": 0.313,
+   "end": 0.917
+  },
+  {
+   "word": "traveller.",
+   "start": 0.94,
+   "end": 1.556
+  },
+  {
+   "word": "Would",
+   "start": 1.614,
+   "end": 1.811
+  },
+  {
+   "word": "you",
+   "start": 1.858,
+   "end": 1.939
+  },
+  {
+   "word": "like",
+   "start": 2.009,
+   "end": 2.229
+  },
+  {
+   "word": "your",
+   "start": 2.264,
+   "end": 2.403
+  },
+  {
+   "word": "fortune",
+   "start": 2.473,
+   "end": 3.065
+  },
+  {
+   "word": "told?",
+   "start": 3.111,
+   "end": 3.808
+  }
+ ]
+}

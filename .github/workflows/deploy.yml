@@ -1,5 +1,9 @@
-# Builds the app and publishes it to GitHub Pages on every push to main.
-# Live at https://unlockmdm.github.io/cold-read/
+# Builds the Cold Read station (cold-read/web) and publishes it to GitHub Pages
+# on every push to main. Live at https://unlockmdm.github.io/cold-read/
+#
+# Pages is free static hosting with no server, so this build runs without one
+# (VITE_STATIC=1): rule-based fortunes, recorded voice lines plus the browser
+# voice, and the on-screen "Place card" button instead of the phone camera.
 name: Deploy to GitHub Pages
 
 on:
@@ -19,19 +23,26 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cold-read/web
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
+          cache-dependency-path: cold-read/web/package-lock.json
       - run: npm ci
       - run: npm test
       - run: npm run build
+        env:
+          VITE_STATIC: '1'
+          VITE_BASE: /cold-read/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: cold-read/web/dist
 
   deploy:
     needs: build

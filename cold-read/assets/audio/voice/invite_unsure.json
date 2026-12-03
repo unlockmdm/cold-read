@@ -1,0 +1,61 @@
+{
+ "id": "invite_unsure",
+ "text": "No matter. I'll be right here if you change your mind.",
+ "words": [
+  {
+   "word": "No",
+   "start": 0.0,
+   "end": 0.174
+  },
+  {
+   "word": "matter.",
+   "start": 0.244,
+   "end": 0.673
+  },
+  {
+   "word": "I'll",
+   "start": 0.743,
+   "end": 0.952
+  },
+  {
+   "word": "be",
+   "start": 0.998,
+   "end": 1.091
+  },
+  {
+   "word": "right",
+   "start": 1.161,
+   "end": 1.428
+  },
+  {
+   "word": "here",
+   "start": 1.509,
+   "end": 1.753
+  },
+  {
+   "word": "if",
+   "start": 1.8,
+   "end": 1.869
+  },
+  {
+   "word": "you",
+   "start": 1.916,
+   "end": 1.997
+  },
+  {
+   "word": "change",
+   "start": 2.067,
+   "end": 2.334
+  },
+  {
+   "word": "your",
+   "start": 2.368,
+   "end": 2.485
+  },
+  {
+   "word": "mind.",
+   "start": 2.519,
+   "end": 3.158
+  }
+ ]
+}

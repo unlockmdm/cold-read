@@ -1,0 +1,46 @@
+{
+ "id": "flip_done",
+ "text": "Let me look closer at what they mean.",
+ "words": [
+  {
+   "word": "Let",
+   "start": 0.0,
+   "end": 0.209
+  },
+  {
+   "word": "me",
+   "start": 0.255,
+   "end": 0.337
+  },
+  {
+   "word": "look",
+   "start": 0.383,
+   "end": 0.557
+  },
+  {
+   "word": "closer",
+   "start": 0.627,
+   "end": 1.173
+  },
+  {
+   "word": "at",
+   "start": 1.254,
+   "end": 1.382
+  },
+  {
+   "word": "what",
+   "start": 1.428,
+   "end": 1.579
+  },
+  {
+   "word": "they",
+   "start": 1.625,
+   "end": 1.776
+  },
+  {
+   "word": "mean.",
+   "start": 1.846,
+   "end": 2.461
+  }
+ ]
+}

@@ -1,0 +1,56 @@
+{
+ "id": "reveal_comfort",
+ "text": "The stars are telling me you are The Comfort Person.",
+ "words": [
+  {
+   "word": "The",
+   "start": 0.0,
+   "end": 0.163
+  },
+  {
+   "word": "stars",
+   "start": 0.232,
+   "end": 0.731
+  },
+  {
+   "word": "are",
+   "start": 0.789,
+   "end": 0.929
+  },
+  {
+   "word": "telling",
+   "start": 0.952,
+   "end": 1.3
+  },
+  {
+   "word": "me",
+   "start": 1.37,
+   "end": 1.591
+  },
+  {
+   "word": "you",
+   "start": 1.707,
+   "end": 1.823
+  },
+  {
+   "word": "are",
+   "start": 1.881,
+   "end": 2.009
+  },
+  {
+   "word": "The",
+   "start": 2.043,
+   "end": 2.113
+  },
+  {
+   "word": "Comfort",
+   "start": 2.159,
+   "end": 2.624
+  },
+  {
+   "word": "Person.",
+   "start": 2.682,
+   "end": 3.39
+  }
+ ]
+}

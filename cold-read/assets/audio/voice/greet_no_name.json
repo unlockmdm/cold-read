@@ -1,0 +1,26 @@
+{
+ "id": "greet_no_name",
+ "text": "Nice to meet you.",
+ "words": [
+  {
+   "word": "Nice",
+   "start": 0.0,
+   "end": 0.29
+  },
+  {
+   "word": "to",
+   "start": 0.325,
+   "end": 0.395
+  },
+  {
+   "word": "meet",
+   "start": 0.441,
+   "end": 0.639
+  },
+  {
+   "word": "you.",
+   "start": 0.708,
+   "end": 1.022
+  }
+ ]
+}

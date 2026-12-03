@@ -1,0 +1,36 @@
+{
+ "id": "ball_quiz",
+ "text": "First, I take in your answers.",
+ "words": [
+  {
+   "word": "First,",
+   "start": 0.0,
+   "end": 0.639
+  },
+  {
+   "word": "I",
+   "start": 0.755,
+   "end": 0.813
+  },
+  {
+   "word": "take",
+   "start": 0.929,
+   "end": 1.207
+  },
+  {
+   "word": "in",
+   "start": 1.254,
+   "end": 1.324
+  },
+  {
+   "word": "your",
+   "start": 1.393,
+   "end": 1.544
+  },
+  {
+   "word": "answers.",
+   "start": 1.614,
+   "end": 2.368
+  }
+ ]
+}

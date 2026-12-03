@@ -1,0 +1,51 @@
+{
+ "id": "q3",
+ "text": "You tell your close friend exciting news. What happens?",
+ "words": [
+  {
+   "word": "You",
+   "start": 0.0,
+   "end": 0.151
+  },
+  {
+   "word": "tell",
+   "start": 0.209,
+   "end": 0.395
+  },
+  {
+   "word": "your",
+   "start": 0.453,
+   "end": 0.569
+  },
+  {
+   "word": "close",
+   "start": 0.615,
+   "end": 0.917
+  },
+  {
+   "word": "friend",
+   "start": 0.952,
+   "end": 1.184
+  },
+  {
+   "word": "exciting",
+   "start": 1.242,
+   "end": 1.753
+  },
+  {
+   "word": "news.",
+   "start": 1.846,
+   "end": 2.31
+  },
+  {
+   "word": "What",
+   "start": 2.38,
+   "end": 2.577
+  },
+  {
+   "word": "happens?",
+   "start": 2.635,
+   "end": 3.297
+  }
+ ]
+}

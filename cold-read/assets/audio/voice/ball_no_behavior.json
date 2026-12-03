@@ -1,0 +1,76 @@
+{
+ "id": "ball_no_behavior",
+ "text": "You kept your camera closed to me, so your answers will speak for you.",
+ "words": [
+  {
+   "word": "You",
+   "start": 0.0,
+   "end": 0.151
+  },
+  {
+   "word": "kept",
+   "start": 0.221,
+   "end": 0.488
+  },
+  {
+   "word": "your",
+   "start": 0.534,
+   "end": 0.65
+  },
+  {
+   "word": "camera",
+   "start": 0.697,
+   "end": 1.115
+  },
+  {
+   "word": "closed",
+   "start": 1.184,
+   "end": 1.66
+  },
+  {
+   "word": "to",
+   "start": 1.707,
+   "end": 1.776
+  },
+  {
+   "word": "me,",
+   "start": 1.846,
+   "end": 2.09
+  },
+  {
+   "word": "so",
+   "start": 2.148,
+   "end": 2.299
+  },
+  {
+   "word": "your",
+   "start": 2.368,
+   "end": 2.508
+  },
+  {
+   "word": "answers",
+   "start": 2.577,
+   "end": 3.123
+  },
+  {
+   "word": "will",
+   "start": 3.181,
+   "end": 3.355
+  },
+  {
+   "word": "speak",
+   "start": 3.413,
+   "end": 3.715
+  },
+  {
+   "word": "for",
+   "start": 3.796,
+   "end": 3.982
+  },
+  {
+   "word": "you.",
+   "start": 4.063,
+   "end": 4.319
+  }
+ ]
+}

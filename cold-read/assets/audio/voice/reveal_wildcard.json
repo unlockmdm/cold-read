@@ -1,0 +1,56 @@
+{
+ "id": "reveal_wildcard",
+ "text": "The stars are telling me you are The Wild Card.",
+ "words": [
+  {
+   "word": "The",
+   "start": 0.0,
+   "end": 0.151
+  },
+  {
+   "word": "stars",
+   "start": 0.209,
+   "end": 0.697
+  },
+  {
+   "word": "are",
+   "start": 0.755,
+   "end": 0.894
+  },
+  {
+   "word": "telling",
+   "start": 0.929,
+   "end": 1.254
+  },
+  {
+   "word": "me",
+   "start": 1.312,
+   "end": 1.509
+  },
+  {
+   "word": "you",
+   "start": 1.625,
+   "end": 1.8
+  },
+  {
+   "word": "are",
+   "start": 1.916,
+   "end": 2.136
+  },
+  {
+   "word": "The",
+   "start": 2.229,
+   "end": 2.322
+  },
+  {
+   "word": "Wild",
+   "start": 2.403,
+   "end": 2.763
+  },
+  {
+   "word": "Card.",
+   "start": 2.844,
+   "end": 3.529
+  }
+ ]
+}

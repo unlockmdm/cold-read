@@ -1,0 +1,66 @@
+{
+ "id": "q7",
+ "text": "You are picking a gift for a loved one. What is important?",
+ "words": [
+  {
+   "word": "You",
+   "start": 0.0,
+   "end": 0.151
+  },
+  {
+   "word": "are",
+   "start": 0.209,
+   "end": 0.325
+  },
+  {
+   "word": "picking",
+   "start": 0.372,
+   "end": 0.755
+  },
+  {
+   "word": "a",
+   "start": 0.813,
+   "end": 0.836
+  },
+  {
+   "word": "gift",
+   "start": 0.917,
+   "end": 1.254
+  },
+  {
+   "word": "for",
+   "start": 1.324,
+   "end": 1.498
+  },
+  {
+   "word": "a",
+   "start": 1.556,
+   "end": 1.591
+  },
+  {
+   "word": "loved",
+   "start": 1.66,
+   "end": 1.962
+  },
+  {
+   "word": "one.",
+   "start": 2.043,
+   "end": 2.368
+  },
+  {
+   "word": "What",
+   "start": 2.415,
+   "end": 2.659
+  },
+  {
+   "word": "is",
+   "start": 2.728,
+   "end": 2.833
+  },
+  {
+   "word": "important?",
+   "start": 2.891,
+   "end": 3.808
+  }
+ ]
+}

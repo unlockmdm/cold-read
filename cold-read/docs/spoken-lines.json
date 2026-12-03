@@ -1,0 +1,74 @@
+[
+ [
+  "consent_intro",
+  "Welcome. I'm glad you came. We'll go through a few questions, then you'll pull three cards and I'll tell you what they mean. While we talk, I'll be watching through your camera and listening through your microphone, just to notice how you move and speak. Nothing is recorded, and it's gone the moment we finish. Do I have your permission?"
+ ],
+ [
+  "name_intro",
+  "Let's get to know you, shall we? What's your name?"
+ ],
+ [
+  "q1",
+  "You are catching up with a close friend. What do you notice?"
+ ],
+ [
+  "q2",
+  "You are going out for lunch. What will you wear?"
+ ],
+ [
+  "q3",
+  "You tell your close friend exciting news. What happens?"
+ ],
+ [
+  "q4",
+  "You tell a funny story at a social event. How does it go?"
+ ],
+ [
+  "q5",
+  "You spent hours at the bar. What is next?"
+ ],
+ [
+  "q6",
+  "Your friends can't decide on where to eat. What do you do?"
+ ],
+ [
+  "q7",
+  "You are picking a gift for a loved one. What is important?"
+ ],
+ [
+  "q8",
+  "You have a trip coming up. What do you do?"
+ ],
+ [
+  "draw_instruction",
+  "Draw a card from the deck and lay it face up under the camera."
+ ],
+ [
+  "thanks_1",
+  "Thank you for sharing with me. I can see you clearly now."
+ ],
+ [
+  "thanks_2",
+  "Now, see what I see."
+ ],
+ [
+  "reveal_wildcard",
+  "The stars are telling me you are The Wild Card."
+ ],
+ [
+  "reveal_wandering",
+  "The stars are telling me you are The Wandering Mind."
+ ],
+ [
+  "reveal_curious",
+  "The stars are telling me you are The Curious Soul."
+ ],
+ [
+  "reveal_planner",
+  "The stars are telling me you are The Game Planner."
+ ],
+ [
+  "reveal_comfort",
+  "The stars are telling me you are The Comfort Person."
+ ]
+]

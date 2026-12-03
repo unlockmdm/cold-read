@@ -1,0 +1,41 @@
+{
+ "id": "draw_future",
+ "text": "And one last card, for your future.",
+ "words": [
+  {
+   "word": "And",
+   "start": 0.0,
+   "end": 0.163
+  },
+  {
+   "word": "one",
+   "start": 0.255,
+   "end": 0.569
+  },
+  {
+   "word": "last",
+   "start": 0.65,
+   "end": 1.022
+  },
+  {
+   "word": "card,",
+   "start": 1.103,
+   "end": 1.707
+  },
+  {
+   "word": "for",
+   "start": 1.788,
+   "end": 1.927
+  },
+  {
+   "word": "your",
+   "start": 1.974,
+   "end": 2.101
+  },
+  {
+   "word": "future.",
+   "start": 2.171,
+   "end": 2.879
+  }
+ ]
+}

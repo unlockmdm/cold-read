@@ -1,0 +1,56 @@
+{
+ "id": "reveal_wandering",
+ "text": "The stars are telling me you are The Wandering Mind.",
+ "words": [
+  {
+   "word": "The",
+   "start": 0.0,
+   "end": 0.151
+  },
+  {
+   "word": "stars",
+   "start": 0.232,
+   "end": 0.778
+  },
+  {
+   "word": "are",
+   "start": 0.836,
+   "end": 0.987
+  },
+  {
+   "word": "telling",
+   "start": 1.022,
+   "end": 1.347
+  },
+  {
+   "word": "me",
+   "start": 1.416,
+   "end": 1.649
+  },
+  {
+   "word": "you",
+   "start": 1.823,
+   "end": 1.974
+  },
+  {
+   "word": "are",
+   "start": 2.043,
+   "end": 2.159
+  },
+  {
+   "word": "The",
+   "start": 2.194,
+   "end": 2.264
+  },
+  {
+   "word": "Wandering",
+   "start": 2.345,
+   "end": 2.937
+  },
+  {
+   "word": "Mind.",
+   "start": 3.053,
+   "end": 3.901
+  }
+ ]
+}

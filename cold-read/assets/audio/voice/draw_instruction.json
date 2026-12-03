@@ -1,0 +1,76 @@
+{
+ "id": "draw_instruction",
+ "text": "Draw a card from the deck and lay it face up under the camera.",
+ "words": [
+  {
+   "word": "Draw",
+   "start": 0.0,
+   "end": 0.302
+  },
+  {
+   "word": "a",
+   "start": 0.383,
+   "end": 0.418
+  },
+  {
+   "word": "card",
+   "start": 0.488,
+   "end": 0.871
+  },
+  {
+   "word": "from",
+   "start": 0.929,
+   "end": 1.068
+  },
+  {
+   "word": "the",
+   "start": 1.115,
+   "end": 1.184
+  },
+  {
+   "word": "deck",
+   "start": 1.231,
+   "end": 1.602
+  },
+  {
+   "word": "and",
+   "start": 1.718,
+   "end": 1.881
+  },
+  {
+   "word": "lay",
+   "start": 1.962,
+   "end": 2.171
+  },
+  {
+   "word": "it",
+   "start": 2.229,
+   "end": 2.31
+  },
+  {
+   "word": "face",
+   "start": 2.392,
+   "end": 2.833
+  },
+  {
+   "word": "up",
+   "start": 2.902,
+   "end": 3.17
+  },
+  {
+   "word": "under",
+   "start": 3.286,
+   "end": 3.529
+  },
+  {
+   "word": "the",
+   "start": 3.564,
+   "end": 3.634
+  },
+  {
+   "word": "camera.",
+   "start": 3.68,
+   "end": 4.505
+  }
+ ]
+}

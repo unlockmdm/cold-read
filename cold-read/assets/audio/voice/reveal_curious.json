@@ -1,0 +1,56 @@
+{
+ "id": "reveal_curious",
+ "text": "The stars are telling me you are The Curious Soul.",
+ "words": [
+  {
+   "word": "The",
+   "start": 0.0,
+   "end": 0.163
+  },
+  {
+   "word": "stars",
+   "start": 0.232,
+   "end": 0.813
+  },
+  {
+   "word": "are",
+   "start": 0.871,
+   "end": 0.987
+  },
+  {
+   "word": "telling",
+   "start": 1.022,
+   "end": 1.358
+  },
+  {
+   "word": "me",
+   "start": 1.44,
+   "end": 1.602
+  },
+  {
+   "word": "you",
+   "start": 1.695,
+   "end": 1.811
+  },
+  {
+   "word": "are",
+   "start": 1.869,
+   "end": 1.997
+  },
+  {
+   "word": "The",
+   "start": 2.032,
+   "end": 2.101
+  },
+  {
+   "word": "Curious",
+   "start": 2.159,
+   "end": 2.752
+  },
+  {
+   "word": "Soul.",
+   "start": 2.821,
+   "end": 3.39
+  }
+ ]
+}

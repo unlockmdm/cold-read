@@ -1,0 +1,36 @@
+{
+ "id": "draw_past",
+ "text": "This first card is your past.",
+ "words": [
+  {
+   "word": "This",
+   "start": 0.0,
+   "end": 0.232
+  },
+  {
+   "word": "first",
+   "start": 0.325,
+   "end": 0.685
+  },
+  {
+   "word": "card",
+   "start": 0.755,
+   "end": 1.173
+  },
+  {
+   "word": "is",
+   "start": 1.254,
+   "end": 1.358
+  },
+  {
+   "word": "your",
+   "start": 1.416,
+   "end": 1.579
+  },
+  {
+   "word": "past.",
+   "start": 1.649,
+   "end": 2.368
+  }
+ ]
+}

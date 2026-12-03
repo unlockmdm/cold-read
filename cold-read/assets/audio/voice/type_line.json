@@ -1,0 +1,91 @@
+{
+ "id": "type_line",
+ "text": "And this is what I noticed while you answered. Thank you for letting me read for you.",
+ "words": [
+  {
+   "word": "And",
+   "start": 0.0,
+   "end": 0.151
+  },
+  {
+   "word": "this",
+   "start": 0.209,
+   "end": 0.348
+  },
+  {
+   "word": "is",
+   "start": 0.406,
+   "end": 0.488
+  },
+  {
+   "word": "what",
+   "start": 0.522,
+   "end": 0.662
+  },
+  {
+   "word": "I",
+   "start": 0.72,
+   "end": 0.743
+  },
+  {
+   "word": "noticed",
+   "start": 0.859,
+   "end": 1.382
+  },
+  {
+   "word": "while",
+   "start": 1.428,
+   "end": 1.649
+  },
+  {
+   "word": "you",
+   "start": 1.695,
+   "end": 1.8
+  },
+  {
+   "word": "answered.",
+   "start": 1.916,
+   "end": 2.612
+  },
+  {
+   "word": "Thank",
+   "start": 2.74,
+   "end": 3.03
+  },
+  {
+   "word": "you",
+   "start": 3.1,
+   "end": 3.228
+  },
+  {
+   "word": "for",
+   "start": 3.32,
+   "end": 3.437
+  },
+  {
+   "word": "letting",
+   "start": 3.495,
+   "end": 3.75
+  },
+  {
+   "word": "me",
+   "start": 3.796,
+   "end": 3.889
+  },
+  {
+   "word": "read",
+   "start": 3.959,
+   "end": 4.168
+  },
+  {
+   "word": "for",
+   "start": 4.238,
+   "end": 4.365
+  },
+  {
+   "word": "you.",
+   "start": 4.435,
+   "end": 4.737
+  }
+ ]
+}

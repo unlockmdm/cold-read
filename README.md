@@ -5,7 +5,9 @@ GBDA 414, Assignment 2
 
 ### ▶ Try it live: **https://unlockmdm.github.io/cold-read/**
 
-Best in Chrome, full screen. Press **O** for the operator panel. No install needed.
+Best in Chrome on a laptop, full screen. No install needed. The live link runs the station in `cold-read/` without a server: fortunes come from the rule-based writer, lines that are not pre-recorded use the browser voice, and cards are drawn with the on-screen button. The full exhibit (Claude-written fortunes, live voice, phone card camera) runs locally; see `cold-read/README.md`.
+
+The folders at the top level (`src/`, `public/`) are the earlier version of the app.
 
 A visitor walks up and the screen calls them over. They agree to be sensed, give their name and answer 8 personality questions. Then they draw 3 real playing cards (Past, Present, Future) and lay them under an overhead camera. The machine recognizes each card, assigns the visitor one of 5 archetypes and tells their fortune card by card.
 

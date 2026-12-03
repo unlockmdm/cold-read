@@ -1,0 +1,56 @@
+{
+ "id": "reveal_line",
+ "text": "And this is how your answers shaped who you are.",
+ "words": [
+  {
+   "word": "And",
+   "start": 0.0,
+   "end": 0.163
+  },
+  {
+   "word": "this",
+   "start": 0.232,
+   "end": 0.592
+  },
+  {
+   "word": "is",
+   "start": 0.708,
+   "end": 0.871
+  },
+  {
+   "word": "how",
+   "start": 0.929,
+   "end": 1.08
+  },
+  {
+   "word": "your",
+   "start": 1.149,
+   "end": 1.312
+  },
+  {
+   "word": "answers",
+   "start": 1.382,
+   "end": 1.916
+  },
+  {
+   "word": "shaped",
+   "start": 1.974,
+   "end": 2.438
+  },
+  {
+   "word": "who",
+   "start": 2.473,
+   "end": 2.612
+  },
+  {
+   "word": "you",
+   "start": 2.694,
+   "end": 2.81
+  },
+  {
+   "word": "are.",
+   "start": 2.926,
+   "end": 3.483
+  }
+ ]
+}

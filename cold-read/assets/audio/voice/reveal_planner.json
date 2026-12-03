@@ -1,0 +1,56 @@
+{
+ "id": "reveal_planner",
+ "text": "The stars are telling me you are The Game Planner.",
+ "words": [
+  {
+   "word": "The",
+   "start": 0.0,
+   "end": 0.163
+  },
+  {
+   "word": "stars",
+   "start": 0.244,
+   "end": 0.836
+  },
+  {
+   "word": "are",
+   "start": 0.894,
+   "end": 1.091
+  },
+  {
+   "word": "telling",
+   "start": 1.126,
+   "end": 1.474
+  },
+  {
+   "word": "me",
+   "start": 1.556,
+   "end": 1.73
+  },
+  {
+   "word": "you",
+   "start": 1.858,
+   "end": 2.101
+  },
+  {
+   "word": "are",
+   "start": 2.252,
+   "end": 2.415
+  },
+  {
+   "word": "The",
+   "start": 2.45,
+   "end": 2.519
+  },
+  {
+   "word": "Game",
+   "start": 2.589,
+   "end": 2.926
+  },
+  {
+   "word": "Planner.",
+   "start": 2.972,
+   "end": 3.715
+  }
+ ]
+}

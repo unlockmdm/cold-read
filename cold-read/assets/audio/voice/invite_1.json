@@ -1,0 +1,66 @@
+{
+ "id": "invite_1",
+ "text": "You there. Yes, you. Would you like me to read your fortune?",
+ "words": [
+  {
+   "word": "You",
+   "start": 0.0,
+   "end": 0.221
+  },
+  {
+   "word": "there.",
+   "start": 0.337,
+   "end": 0.708
+  },
+  {
+   "word": "Yes,",
+   "start": 1.091,
+   "end": 1.683
+  },
+  {
+   "word": "you.",
+   "start": 2.009,
+   "end": 2.45
+  },
+  {
+   "word": "Would",
+   "start": 2.624,
+   "end": 2.821
+  },
+  {
+   "word": "you",
+   "start": 2.844,
+   "end": 2.914
+  },
+  {
+   "word": "like",
+   "start": 2.972,
+   "end": 3.181
+  },
+  {
+   "word": "me",
+   "start": 3.228,
+   "end": 3.309
+  },
+  {
+   "word": "to",
+   "start": 3.355,
+   "end": 3.425
+  },
+  {
+   "word": "read",
+   "start": 3.495,
+   "end": 3.68
+  },
+  {
+   "word": "your",
+   "start": 3.715,
+   "end": 3.831
+  },
+  {
+   "word": "fortune?",
+   "start": 3.889,
+   "end": 4.644
+  }
+ ]
+}

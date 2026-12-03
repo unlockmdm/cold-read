@@ -1,0 +1,51 @@
+{
+ "id": "fortune_next",
+ "text": "Now, let me show you what shaped your reading.",
+ "words": [
+  {
+   "word": "Now,",
+   "start": 0.0,
+   "end": 0.186
+  },
+  {
+   "word": "let",
+   "start": 0.209,
+   "end": 0.325
+  },
+  {
+   "word": "me",
+   "start": 0.36,
+   "end": 0.441
+  },
+  {
+   "word": "show",
+   "start": 0.488,
+   "end": 0.697
+  },
+  {
+   "word": "you",
+   "start": 0.766,
+   "end": 0.848
+  },
+  {
+   "word": "what",
+   "start": 0.894,
+   "end": 1.033
+  },
+  {
+   "word": "shaped",
+   "start": 1.091,
+   "end": 1.44
+  },
+  {
+   "word": "your",
+   "start": 1.474,
+   "end": 1.591
+  },
+  {
+   "word": "reading.",
+   "start": 1.649,
+   "end": 2.229
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "cold-read-web",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Cold Read high-fidelity station: frontend port of src/Main.dc.html",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "tunnel": "ngrok http https://localhost:5173",
+    "station": "node scripts/station.mjs",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^1.2.3",
+    "qrcode": "^1.5.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-basic-ssl": "^1.2.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "~5.6.3",
+    "vite": "^5.4.11",
+    "vitest": "^2.1.8"
+  }
+}
