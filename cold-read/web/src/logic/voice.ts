@@ -127,6 +127,17 @@ export class Voice {
     this.live.set(key, fetchLive(text));
   }
 
+  /**
+   * Is this line ready to play in her voice within `waitMs`? True for recorded
+   * clips, or once the server has sent the live line. Lets a caller pick a
+   * recorded line instead of the browser voice when the server is slow.
+   */
+  async ready(text: string, waitMs: number): Promise<boolean> {
+    if (this.clips.has(clipKey(text))) return true;
+    const timeout = new Promise<null>((r) => window.setTimeout(() => r(null), waitMs));
+    return (await Promise.race([this.liveLine(text), timeout])) !== null;
+  }
+
   private liveLine(text: string) {
     const key = clipKey(text);
     const p = this.live.get(key) ?? fetchLive(text);

@@ -97,6 +97,8 @@ interface Invite {
   line: string;
 }
 const NO_INVITE: Invite = { phase: 'idle', line: '' };
+/** Longest she waits for the server to say the visitor's name before using her recorded greeting. */
+const GREET_WAIT_MS = 4000;
 
 const emptyResponses = (): Responses => Array(8).fill(null);
 
@@ -474,6 +476,8 @@ export default class App extends Component<object, State> {
     this.set({ nameValue: name });
     if (final) {
       this.nameListener.stop();
+      // Start fetching her greeting now, so it is ready by the time she says it.
+      if (name.trim()) this.voice.prefetch(`Nice to meet you, ${name.trim()}.`);
       // A short beat so they can see their name before she says it.
       this.later(() => this.state.screen === 'name' && this.greetAndContinue(), 900);
     }
@@ -487,7 +491,15 @@ export default class App extends Component<object, State> {
     const name = this.state.nameValue.trim();
     const line = name ? `Nice to meet you, ${name}.` : GREET_NO_NAME;
     this.set({ nameLine: line });
-    this.voice.speak(line, () => this.later(() => this.state.screen === 'name' && this.goQuestions(), 350));
+    const next = () => this.later(() => this.state.screen === 'name' && this.goQuestions(), 350);
+    // Her voice saying their name comes from the server. If it is not back
+    // within 4 s, she says the recorded "Nice to meet you." rather than letting
+    // the browser's robot voice read it.
+    void this.voice.ready(line, GREET_WAIT_MS).then((ok) => {
+      if (this.state.screen !== 'name' || !this.greeting) return;
+      if (!ok) this.set({ nameLine: GREET_NO_NAME });
+      this.voice.speak(ok ? line : GREET_NO_NAME, next);
+    });
   };
 
   private goQuestions = () => {
