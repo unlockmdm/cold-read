@@ -17,9 +17,7 @@ type Scene =
   | { kind: 'consent'; onYes: () => void; onNo: () => void; listening: boolean; explaining: boolean }
   | { kind: 'name'; name: string; onName: (v: string) => void; onContinue: () => void }
   | { kind: 'thanks'; ballVisible: boolean }
-  | { kind: 'goodbye'; onRestart: () => void; done: boolean };
-
-const HIDDEN = { opacity: 0, pointerEvents: 'none' as const };
+  | { kind: 'goodbye'; onRestart: () => void };
 
 /**
  * Close-up of the fortune teller for approach, consent, name, thanks and goodbye.
@@ -91,7 +89,7 @@ export function OracleScenes({ scene, speech }: { scene: Scene; speech: Speech }
           <div className="goodbye-end">
             <h1 className="display goodbye-title">That's all for now</h1>
             <p className="goodbye-line">Thank you for letting me read your fortune.</p>
-            <div className="goodbye-actions" style={scene.done ? choices : HIDDEN}>
+            <div className="goodbye-actions" style={choices}>
               <button className="btn btn-primary" onClick={scene.onRestart}>
                 Start over
               </button>
