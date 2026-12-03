@@ -4,6 +4,8 @@
  * and the whole station gets a budget per day. When a limit is hit the
  * station falls back on its own: the rule-based fortune, recorded clips or
  * the browser voice. Limits can be changed with environment variables.
+ * The phone sends a photo every 1 to 3 seconds while a card slot is open,
+ * so the scan budget is much larger than the others.
  */
 import type { IncomingMessage } from 'node:http';
 
@@ -17,7 +19,7 @@ const num = (v: string | undefined, d: number) => (v && Number.isFinite(Number(v
 export const LIMITS: Record<'reading' | 'tts' | 'scan', Limit> = {
   reading: { perIpPerHour: num(process.env.LIMIT_READING_HOUR, 10), perDay: num(process.env.LIMIT_READING_DAY, 300) },
   tts: { perIpPerHour: num(process.env.LIMIT_TTS_HOUR, 120), perDay: num(process.env.LIMIT_TTS_DAY, 3000) },
-  scan: { perIpPerHour: num(process.env.LIMIT_SCAN_HOUR, 240), perDay: num(process.env.LIMIT_SCAN_DAY, 4000) },
+  scan: { perIpPerHour: num(process.env.LIMIT_SCAN_HOUR, 1500), perDay: num(process.env.LIMIT_SCAN_DAY, 8000) },
 };
 
 const HOUR = 3600_000;

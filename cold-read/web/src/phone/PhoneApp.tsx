@@ -155,7 +155,15 @@ export function PhoneApp() {
     scanNow.current = () => {
       const video = videoRef.current;
       const l = live.current;
-      if (video && l.slot !== null && !l.inFlight && l.station) void scan(video, l.slot);
+      // A tap always answers, so it never looks like nothing happened.
+      if (!l.connected) setStatus({ kind: 'error', message: 'Not connected yet. Check the internet on this phone.' });
+      else if (!l.station)
+        setStatus({ kind: 'error', message: 'The station is not open. Scan the QR code on the station screen again.' });
+      else if (l.slot === null) setStatus({ kind: 'error', message: 'Not time for a card yet. The station will ask for one.' });
+      else if (video && !l.inFlight) return void scan(video, l.slot);
+      else return;
+      l.seenUntil = Date.now() + 3000;
+      window.setTimeout(showIdle, 3000);
     };
 
     (async () => {
@@ -243,10 +251,10 @@ function PhoneStatus({ status }: { status: Status }) {
       text = 'Connecting to the station';
       break;
     case 'no-station':
-      text = 'Open the reading on the laptop to begin';
+      text = 'The station is not open. Scan the QR code on the station screen.';
       break;
     case 'waiting':
-      text = 'Ready. Waiting for the next card';
+      text = 'Connected. Waiting for the station to ask for a card';
       break;
     case 'watching':
       text = `Lay your ${SLOT_NAMES[status.slot] ?? ''} card face up, or tap to read`;
