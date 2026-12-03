@@ -1,5 +1,4 @@
 import { WELCOME } from '../assets';
-import { HowSteps } from '../components/HowSteps';
 import { ListeningCue } from '../components/ListeningCue';
 import { OracleRig } from '../components/OracleRig';
 
@@ -55,8 +54,7 @@ export function Welcome({
             <ListeningCue label="Your turn: yes or no" />
           </div>
         )}
-        <HowSteps className="welcome-steps" />
-        <button className="btn btn-primary" onClick={onBegin}>
+        <button className="btn btn-primary welcome-begin" onClick={onBegin}>
           Begin your reading →
         </button>
         {watching && (
