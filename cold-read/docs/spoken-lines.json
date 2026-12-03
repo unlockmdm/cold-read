@@ -8,16 +8,8 @@
   "While you answer, may I also watch and listen? It helps me read you. Nothing is recorded."
  ],
  [
-  "invite_1",
+  "invite",
   "You there. Yes, you. Would you like me to read your fortune in the cards?"
- ],
- [
-  "invite_2",
-  "Ah, I felt you coming. Shall I read your fortune? A few questions and three cards are all I need."
- ],
- [
-  "invite_3",
-  "Come closer, traveller. Would you like the cards to tell your fortune?"
  ],
  [
   "invite_repeat",

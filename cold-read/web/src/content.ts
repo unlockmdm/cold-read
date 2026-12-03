@@ -29,12 +29,8 @@ export const SCREEN_ORDER: ScreenId[] = [
 export const HOW_IT_WORKS =
   "Here's how it works. I ask you eight quick questions, you draw three playing cards, and I read your fortune from both. At the end, I show you how I did it.";
 export const CONSENT_INTRO = 'While you answer, may I also watch and listen? It helps me read you. Nothing is recorded.';
-/** She calls out to someone who looks like they want a reading. One is picked at random. */
-export const INVITE_LINES = [
-  'You there. Yes, you. Would you like me to read your fortune in the cards?',
-  'Ah, I felt you coming. Shall I read your fortune? A few questions and three cards are all I need.',
-  'Come closer, traveller. Would you like the cards to tell your fortune?',
-];
+/** She calls out to someone who looks like they want a reading. */
+export const INVITE_LINE = 'You there. Yes, you. Would you like me to read your fortune in the cards?';
 export const INVITE_REPEAT = 'Would you like your fortune told? Just say yes or no.';
 /** After a first no (or no answer): one gentle push, then she lets them go. */
 export const INVITE_NUDGE = 'Are you sure? It only takes a few minutes, and your cards may surprise you.';

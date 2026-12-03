@@ -13,7 +13,7 @@ import { CardCameraPanel } from './components/CardCameraPanel';
 import { DevPanel } from './components/DevPanel';
 import {
   BALL_BEHAVIOR, BALL_CARDS, BALL_NO_BEHAVIOR, BALL_QUIZ, BALL_WAIT, CONSENT_INTRO, CONSENT_REPEAT, DRAW_NUDGE, DRAW_PROMPTS, FLIP_DONE, FLIP_INTRO,
-  GREET_NO_NAME, CONSENT_NO_LINE, FORTUNE_NEXT, GOODBYE_LINE, HOW_IT_WORKS, INVITE_DECLINE, INVITE_NUDGE, INVITE_UNSURE, INVITE_LINES, DRAW_INSTRUCTION, NAME_INTRO, QUIZ, THANKS_LINE_1, THANKS_LINE_2, REVEAL_LINE, TYPE_LINE, archetypeByKey, revealLine,
+  GREET_NO_NAME, CONSENT_NO_LINE, FORTUNE_NEXT, GOODBYE_LINE, HOW_IT_WORKS, INVITE_DECLINE, INVITE_NUDGE, INVITE_UNSURE, INVITE_LINE, DRAW_INSTRUCTION, NAME_INTRO, QUIZ, THANKS_LINE_1, THANKS_LINE_2, REVEAL_LINE, TYPE_LINE, archetypeByKey, revealLine,
   type ArchetypeKey, type BehaviorScores, type DrawnCard, type ScreenId,
 } from './content';
 import { fallbackCard, toCard, toDrawnCard, type Card } from './logic/deck';
@@ -358,7 +358,7 @@ export default class App extends Component<object, State> {
 
   private invite() {
     this.lastNearAt = Math.max(this.lastNearAt, performance.now());
-    const line = INVITE_LINES[Math.floor(Math.random() * INVITE_LINES.length)];
+    const line = INVITE_LINE;
     this.inviteRetries = 0;
     this.setState({ invite: { phase: 'speaking', line } });
     this.voice.speak(line, () => this.listenInvite());

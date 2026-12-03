@@ -33,9 +33,7 @@ VOICE_SETTINGS = {"stability": 0.5, "similarity_boost": 0.8, "style": 0.3, "use_
 LINES = [
     ("how_it_works", "Here's how it works. I ask you eight quick questions, you draw three playing cards, and I read your fortune from both. At the end, I show you how I did it."),
     ("consent_intro", "While you answer, may I also watch and listen? It helps me read you. Nothing is recorded."),
-    ("invite_1", "You there. Yes, you. Would you like me to read your fortune in the cards?"),
-    ("invite_2", "Ah, I felt you coming. Shall I read your fortune? A few questions and three cards are all I need."),
-    ("invite_3", "Come closer, traveller. Would you like the cards to tell your fortune?"),
+    ("invite", "You there. Yes, you. Would you like me to read your fortune in the cards?"),
     ("invite_repeat", "Would you like your fortune told? Just say yes or no."),
     ("invite_decline", "Another time, then. The cards will wait for you."),
     ("consent_repeat", "Sorry, was that a yes or a no?"),
