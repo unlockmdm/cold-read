@@ -64,6 +64,8 @@ interface State {
   thanksStep: 0 | 1;
   ballVisible: boolean;
   synthesisButtonVisible: boolean;
+  /** Goodbye: her line is finished, so "Start over" can show. */
+  goodbyeDone: boolean;
   // results
   archetypeKey: ArchetypeKey | null;
   archetypeScores: Record<ArchetypeKey, number> | null;
@@ -97,6 +99,10 @@ interface Invite {
   line: string;
 }
 const NO_INVITE: Invite = { phase: 'idle', line: '' };
+/** After a reading, how long she waits before inviting someone who is still there. */
+const REINVITE_HOLD_MS = 15_000;
+/** How long the goodbye screen stays up after she finishes speaking. */
+const GOODBYE_LINGER_MS = 15_000;
 
 const emptyResponses = (): Responses => Array(8).fill(null);
 
@@ -104,7 +110,7 @@ const SESSION_RESET: Partial<State> = {
   qIdx: 0, cardStep: 0, cards: [], placing: false, flipIdx: 0, nameValue: '', responses: emptyResponses(),
   archetypeKey: null, archetypeScores: null, behav: null, metrics: null, reading: null,
   talking: false, captionWordIdx: -1, mouth: 'rest', zooming: false, wiping: false, curtainWiping: false,
-  ballZooming: false, thanksStep: 0, ballVisible: false, synthesisButtonVisible: false,
+  ballZooming: false, thanksStep: 0, ballVisible: false, synthesisButtonVisible: false, goodbyeDone: false,
 };
 
 /** Sample data used only by DEV jumps, so skipping ahead shows a realistic spread. */
@@ -118,7 +124,7 @@ export default class App extends Component<object, State> {
   state: State = {
     screen: 'welcome', qIdx: 0, responses: emptyResponses(), nameValue: '', wantsSensors: true, cardStep: 0, cards: [], placing: false, flipIdx: 0,
     talking: false, captionWordIdx: -1, mouth: 'rest', zooming: false, wiping: false, curtainWiping: false, ballZooming: false,
-    thanksStep: 0, ballVisible: false, synthesisButtonVisible: false,
+    thanksStep: 0, ballVisible: false, synthesisButtonVisible: false, goodbyeDone: false,
     archetypeKey: null, archetypeScores: null, behav: null, metrics: null, reading: null, musicOn: true,
     camServer: false, camera: { phone: false, scanning: false, error: null }, pairOpen: false,
     sensing: IDLE_STATUS, armed: false, invite: NO_INVITE, listening: false, consentLine: CONSENT_INTRO, nameLine: NAME_INTRO, heardChoice: null,
@@ -819,15 +825,22 @@ export default class App extends Component<object, State> {
   private goGoodbye = () => {
     this.voice.cancel();
     this.clearTimers();
-    this.set({ screen: 'goodbye' });
+    this.set({ screen: 'goodbye', goodbyeDone: false });
     this.later(() => {
       if (this.state.screen !== 'goodbye') return;
-      this.voice.speak(GOODBYE_LINE, () => this.later(() => this.state.screen === 'goodbye' && this.goWelcome(), 25_000));
+      this.voice.speak(GOODBYE_LINE, () => {
+        this.set({ goodbyeDone: true });
+        this.later(() => this.state.screen === 'goodbye' && this.goWelcome(), GOODBYE_LINGER_MS);
+      });
     }, 700);
   };
 
-  /** Finish & erase: stop everything and clear the session. */
-  private goWelcome = () => {
+  /**
+   * Finish & erase: stop everything and clear the session.
+   * `holdMs`: how long she stays quiet if someone is still in front of her
+   * (walking away for 3 s ends it sooner). 0 means invite straight away.
+   */
+  private goWelcome = (holdMs: number = REINVITE_HOLD_MS) => {
     this.clearTimers();
     this.voice.cancel();
     this.sensors.stopSampling();
@@ -835,10 +848,12 @@ export default class App extends Component<object, State> {
     this.readingCtx = null;
     this.pendingReading = null;
     this.set({ ...SESSION_RESET, screen: 'welcome', invite: NO_INVITE, listening: false, wantsSensors: true });
-    // The visitor is probably still standing there: do not invite them again until they leave.
-    this.holdInvites = { until: performance.now() + 60_000, clearSince: null };
+    this.holdInvites = holdMs > 0 ? { until: performance.now() + holdMs, clearSince: null } : null;
     this.startWatching();
   };
+
+  /** "Start over" is a clear yes to another go, so she invites them again right away. */
+  private startOver = () => this.goWelcome(0);
 
   /**
    * Back button. Unlike the prototype (which only swapped the screen), this
@@ -913,7 +928,11 @@ export default class App extends Component<object, State> {
     if (screen === 'flip' && s.screen !== 'flip') patch.flipIdx = 0;
     if (screen === 'thanks' && s.screen !== 'thanks') Object.assign(patch, { thanksStep: 0, ballVisible: true });
     if (screen === 'readingIntro') patch.synthesisButtonVisible = true;
-    if (screen === 'welcome') patch.invite = NO_INVITE;
+    if (screen === 'goodbye') patch.goodbyeDone = true;
+    if (screen === 'welcome') {
+      patch.invite = NO_INVITE;
+      this.holdInvites = null;
+    }
     this.set(patch);
     if (screen === 'welcome') this.startWatching();
   };
@@ -1004,7 +1023,7 @@ export default class App extends Component<object, State> {
           />
         );
       case 'goodbye':
-        return <OracleScenes speech={speech} scene={{ kind: 'goodbye', onRestart: this.goWelcome }} />;
+        return <OracleScenes speech={speech} scene={{ kind: 'goodbye', onRestart: this.startOver, done: s.goodbyeDone }} />;
     }
   }
 
